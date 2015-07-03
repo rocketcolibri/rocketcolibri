@@ -88,7 +88,7 @@ public class RCConstants {
 	 * @return minimum range
 	 */
 	public static int getRangeMinOfInt(String key){
-		if(key.contains(_CHANNEL_ASSIGNMENT)) return 0;
+		if(key.contains(_CHANNEL_ASSIGNMENT)) return 1;
 		if(key.contains(_MIN_RANGE)) return 1;
 		if(key.contains(_MAX_RANGE)) return 1;
 		if(key.contains(_DEFAULT_POSITION)) return 1;
@@ -101,7 +101,7 @@ public class RCConstants {
 	 * @return minimum range
 	 */
 	public static int getRangeMaxOfInt(String key){
-		if(key.contains(_CHANNEL_ASSIGNMENT)) return 7;
+		if(key.contains(_CHANNEL_ASSIGNMENT)) return 8;
 		if(key.contains(_MIN_RANGE)) return 1000;
 		if(key.contains(_MAX_RANGE)) return 1000;
 		if(key.contains(_DEFAULT_POSITION)) return 1000;

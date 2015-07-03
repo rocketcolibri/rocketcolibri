@@ -19,8 +19,10 @@ import android.widget.GridLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+import ch.hsr.rocketcolibri.DataType;
 import ch.hsr.rocketcolibri.R;
 import ch.hsr.rocketcolibri.RCConstants;
+import ch.hsr.rocketcolibri.util.CheckIntegerRange;
 
 public class EditChannelActivity extends RCActivity{
 	private Map<String, View> channelViewMap = new HashMap<String, View>();
@@ -112,9 +114,9 @@ public class EditChannelActivity extends RCActivity{
 			return createEditTextWithInputType(EditorInfo.TYPE_NUMBER_FLAG_DECIMAL | EditorInfo.TYPE_CLASS_NUMBER |  EditorInfo.TYPE_NUMBER_FLAG_SIGNED, key, value);
 		case INT:
 			if(RCConstants.getRangeMinOfInt(key)<0)
-				return createEditTextWithInputType(EditorInfo.TYPE_CLASS_NUMBER | EditorInfo.TYPE_NUMBER_FLAG_SIGNED, key, value);
+				return createEditTextWithInputTypeMinMax(EditorInfo.TYPE_CLASS_NUMBER | EditorInfo.TYPE_NUMBER_FLAG_SIGNED, key, value, RCConstants.getRangeMinOfInt(key), RCConstants.getRangeMaxOfInt(key));
 			else
-				return createEditTextWithInputType(EditorInfo.TYPE_CLASS_NUMBER , key, value);
+				return createEditTextWithInputTypeMinMax(EditorInfo.TYPE_CLASS_NUMBER , key, value, RCConstants.getRangeMinOfInt(key), RCConstants.getRangeMaxOfInt(key));
 		case STRING:
 			return createEditTextWithInputType(EditorInfo.TYPE_CLASS_TEXT, key, value);
 		default:
@@ -146,6 +148,31 @@ public class EditChannelActivity extends RCActivity{
 		return tv;
 	}
 	
+	private View createEditTextWithInputTypeMinMax(int inputType, String key, String value, int min, int max){
+		EditText tv = new EditText(this);
+		tv.setInputType(inputType);
+		tv.setText(value);
+		tv.setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+		// set the cursor at the end..
+		int textLength = tv.getText().length();
+		tv.setSelection(textLength, textLength);
+		
+		tv.setOnKeyListener(new OnKeyListener() {
+		    public boolean onKey(View v, int keyCode, KeyEvent event) {
+		       if ((event.getAction() == KeyEvent.ACTION_DOWN) && (keyCode == KeyEvent.KEYCODE_ENTER)) {
+		    	   {
+		    		   // TODO add range check
+		    		   Toast.makeText(EditChannelActivity.this, getString(R.string.edit_acivity_saved), Toast.LENGTH_SHORT).show();  
+		    	   }    	   
+		          return true;
+		     }
+		     return false;
+		   }
+		});
+		tv.addTextChangedListener(new CheckIntegerRange(min, max));
+		channelViewMap.put(key, tv);
+		return tv;
+	}
 	private void fillResultIntent(){
 		Set<String> keySet = channelViewMap.keySet();
 		Intent resultIntent = new Intent(getIntent().getAction());

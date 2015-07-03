@@ -149,12 +149,14 @@ public class RCProtocolUdp extends RCProtocol{
 					int[] allChannels = {0, 0, 0, 0, 0, 0, 0, 0};
 					int[] allChannelsFailsafe = {0, 0, 0, 0, 0, 0, 0, 0};
 					for(UiInputSourceChannel c :tChannelList) {
-						if(c.getChannelAssignment() < NOF_CHANNELS && 
-						   c.getChannelAssignment() >= 0 && 
+						if(c.getChannelAssignment() <= NOF_CHANNELS && 
+						   c.getChannelAssignment() > 0 && 
 						   c.getChannelValue() >= MIN_CHANNEL_VALUE &&
 						   c.getChannelValue() <= MAX_CHANNEL_VALUE) {
-							allChannels[c.getChannelAssignment()] = c.getChannelValue();
-							allChannelsFailsafe[c.getChannelAssignment()] = c.getChannelFailsafePosition();
+							// channel 1 is at position 0
+							// multiple widgets can be assigned to one channel (thats why there is a '+=' )
+							allChannels[c.getChannelAssignment()-1] += c.getChannelValue();
+							allChannelsFailsafe[c.getChannelAssignment()-1] = c.getChannelFailsafePosition();
 						}
 					}
 					
