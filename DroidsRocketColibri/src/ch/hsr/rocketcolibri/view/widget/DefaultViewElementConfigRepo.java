@@ -62,6 +62,20 @@ public class DefaultViewElementConfigRepo {
 	    dpToPixel(density, elementConfig);
 	    repo.put(ConnectedUserInfoWidget.class, elementConfig);
 		//<<<<<<<<<<<<<<<<<<<<<<<<<<< ConnectedUserInfoWidget <<<<<<<<<
+
+	    //>>>>>>>>>>>>>>>>>>>>>>>>>>> BluetoothConnectionStatusWidget >>>>>>>>>>
+		rc = new ResizeConfig();
+		rc.keepRatio = true;
+	    rc.maxHeight=120;
+	    rc.minHeight=50;
+	    rc.maxWidth=120;
+	    rc.minWidth=50;
+	    lp = new LayoutParams(80, 80 , 0, 0);
+	    elementConfig = new ViewElementConfig(BluetoothConnectionStatusWidget.class.getName(), lp, rc);
+	    elementConfig.setAlpha(1);
+	    dpToPixel(density, elementConfig);
+	    repo.put(BluetoothConnectionStatusWidget.class, elementConfig);
+		//<<<<<<<<<<<<<<<<<<<<<<<<<<< BluetoothConnectionStatusWidget <<<<<<<<<<
 	    
 		//>>>>>>>>>>>>>>>>>>>>>>>>>>> ConnectionStatusWidget >>>>>>>>>>
 		rc = new ResizeConfig();

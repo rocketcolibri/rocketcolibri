@@ -43,7 +43,7 @@ public class ConnectionStatusWidget extends View implements ICustomizableView, I
 
 	protected ViewElementConfig tViewElementConfig;
 	protected RCWidgetConfig tWidgetConfig;
-		private RectF connectionIconRect;
+	private RectF connectionIconRect;
 	private Paint connectionIconPaint;
 	private Bitmap connectionIconBitmap;
 	private boolean tCustomizeModusActive = false;
