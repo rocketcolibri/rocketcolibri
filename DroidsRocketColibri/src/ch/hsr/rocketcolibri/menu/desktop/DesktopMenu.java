@@ -132,10 +132,10 @@ public class DesktopMenu {
 		tWifi = (ToggleButton)findViewById(R.id.menu_action_main_wifi);
 		tWifi.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
 		    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-		    	tService.tProtocol.setIsEnabled(isChecked);
+		    	tService.tProtocol.tProtcolInterface.setIsEnabled(isChecked);
 	    		if (isChecked) { 
-	    			if(tService.tProtocol.tProtcolConfig.getAutoMode())
-	    				tService.tWifi.connectRocketColibriSSID(tService);
+	    			if(tService.tProtocol.tProtcolInterface.tProtcolConfig.getAutoMode())
+	    				tService.Connect();
 	    			else
 	    			{
     					tService.tProtocol.eventConnectionEstablished();
@@ -151,10 +151,10 @@ public class DesktopMenu {
 
 		        	tOperateMode.setClickable(true);
 	    		} else {
-	    			if(tService.tProtocol.tProtcolConfig.getAutoMode())
-	    				tService.tWifi.disconnectRocketColibriSSID(tService);
+	    			if(tService.tProtocol.tProtcolInterface.tProtcolConfig.getAutoMode())
+	    				tService.Connect();
 	    			else
-	    				tService.tProtocol.eventConnectionInterrupted();
+	    				tService.Disconnect();
 	    			
 		        	// If WiFi is disabled, none of the modes
 		        	// can be active, disabling both buttons
@@ -190,7 +190,7 @@ public class DesktopMenu {
 		tOperateMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
                 if (isChecked){
-                    if (tService.tProtocol.tConnState.getState() == s.CONN_LCK_OUT) {
+                    if (tService.tProtocol.tProtcolInterface.tConnState.getState() == s.CONN_LCK_OUT) {
                     	Toast.makeText(tContext, "Operate mode locked by another user!", Toast.LENGTH_SHORT).show();
 
                     	// We have to stay in observer mode and click must be active for operate button only

@@ -1,5 +1,4 @@
-/**
- * Rocket Colibri © 2014
+/* Rocket Colibri © 2014
  */
 package ch.hsr.rocketcolibri.protocol;
 
@@ -19,6 +18,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import ch.hsr.rocketcolibri.RocketColibriService;
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.e;
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.s;
 import ch.hsr.rocketcolibri.ui_data.input.UiInputSourceChannel;
@@ -29,12 +29,13 @@ import android.util.Log;
  * @short implementation of the RocketColibri protocol 
  */
 public class RCProtocolUdp extends RCProtocol{
+	
 	public static final int MAX_CHANNEL_VALUE = 1000;
 	public static final int MIN_CHANNEL_VALUE = 0;
 	public static final int NOF_CHANNELS = 8;
 	public static final String ActionStateUpdate = "protocol.updatestate";
 	public static final String ActionTelemetryUpdate = "protocol.updatetelemetry";
-
+	public WifiConnection tWifi;
 	
 	
 	private RocketColibriProtocolFsm tFsm;
@@ -53,12 +54,13 @@ public class RCProtocolUdp extends RCProtocol{
 	
 	
 	
-	public RCProtocolUdp( String username) 
+	public RCProtocolUdp( String username, RCProtocolInterface protoIf) 
 	{
+		this.tWifi = new WifiConnection();
+		this.tProtcolInterface = protoIf;
 		this.tUsername = username;
 		this.tFsm = new RocketColibriProtocolFsm(s.DISC);
-		this.tTelemetryReceiver = new RocketColibriProtocolTelemetryReceiver( tProtcolConfig.getPort(), tFsm, this);
-		
+		this.tTelemetryReceiver = new RocketColibriProtocolTelemetryReceiver( tProtcolInterface.tProtcolConfig.getPort(), tFsm, tProtcolInterface);
 		// don't send any message
 		this.tFsm.getStateMachinePlan().leaveAction(s.DISC, createSocketAndUpdateSate);
 		
@@ -85,6 +87,9 @@ public class RCProtocolUdp extends RCProtocol{
 
 	}
     
+	
+	
+	
 	/**
 	 * opens a UDP socket for the communication with the ServoController
 	 *  
@@ -92,10 +97,10 @@ public class RCProtocolUdp extends RCProtocol{
 	private void InitSocket()
 	{
 		// initialize unicast datagram socket
-		this.port = tProtcolConfig.getPort();
+		this.port = tProtcolInterface.tProtcolConfig.getPort();
 		try 
 		{
-			this.address = InetAddress.getByName( tProtcolConfig.getIpAddress());
+			this.address = InetAddress.getByName( tProtcolInterface.tProtcolConfig.getIpAddress());
 		}
 		catch (UnknownHostException e1) 
 		{
@@ -148,7 +153,7 @@ public class RCProtocolUdp extends RCProtocol{
 					
 					int[] allChannels = {0, 0, 0, 0, 0, 0, 0, 0};
 					int[] allChannelsFailsafe = {0, 0, 0, 0, 0, 0, 0, 0};
-					for(UiInputSourceChannel c :tChannelList) {
+					for(UiInputSourceChannel c :tProtcolInterface.tChannelList) {
 						if(c.getChannelAssignment() <= NOF_CHANNELS && 
 						   c.getChannelAssignment() > 0 && 
 						   c.getChannelValue() >= MIN_CHANNEL_VALUE &&
@@ -191,7 +196,6 @@ public class RCProtocolUdp extends RCProtocol{
 	/**
 	 *  cancel the running command Executor
 	 */
-	@Override
 	public void cancelOldCommandJob()
 	{
 		if(null != this.executorFuture)
@@ -268,7 +272,7 @@ public class RCProtocolUdp extends RCProtocol{
 		{
 			InitSocket();
 			Log.d(TAG, "execute action createSocketAndUpdateSate");
-			tConnState.setState((s)nextState);
+			tProtcolInterface.tConnState.setState((s)nextState);
 		}
 	};
 	
@@ -276,36 +280,33 @@ public class RCProtocolUdp extends RCProtocol{
 		public void apply(RocketColibriProtocolFsm fsm, Object event,	Object nextState) 
 		{
 			Log.d(TAG, "execute action updateState");
-			tConnState.setState((s)nextState);
+			tProtcolInterface.tConnState.setState((s)nextState);
 		}
 	};
 	
 	/**
 	 * physical connection established (e.g. Wifi connected)
 	 */
-	@Override
 	public void eventConnectionEstablished() {
 		tFsm.queue(e.E1_CONN_SSID);
 		tFsm.processOutstandingEvents();
-		super.eventConnectionEstablished();
 	}
 	
 	/**
 	 * physical connection interrupted
 	 */
-	@Override
+	
 	public void eventConnectionInterrupted() {
 		cancelOldCommandJob();
 		tFsm.queue(e.E2_DISC_SSID);
 		tFsm.processOutstandingEvents();
-		super.eventConnectionInterrupted();
 	}
 	
 	/**
 	 * User input: start control
 	 * @return true if the event is processed
 	 */
-	@Override
+	
 	public boolean eventUserStartControl(){
 		tFsm.queue(e.E6_USR_CONNECT);
 		tFsm.processOutstandingEvents();
@@ -316,7 +317,7 @@ public class RCProtocolUdp extends RCProtocol{
 	 * User input stop control
 	 * @return true if the event is processed
 	 */
-	@Override
+	
 	public boolean eventUserStopControl(){
 		tFsm.queue(e.E7_USR_OBSERVE);
 		tFsm.processOutstandingEvents();
@@ -325,5 +326,15 @@ public class RCProtocolUdp extends RCProtocol{
 	
 	public String getUserName(){
 		return tUsername;
+	}
+	
+	@Override
+	public void Connect(RocketColibriService context)
+	{
+		tWifi.connectRocketColibriSSID(context);
+	}
+	public String getNetworkId()
+	{
+		return tWifi.networkSSID;
 	}
 }

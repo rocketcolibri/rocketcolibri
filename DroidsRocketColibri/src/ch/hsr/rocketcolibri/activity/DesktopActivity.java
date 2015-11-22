@@ -96,17 +96,17 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 			public void onDelete(View view) {
 				try{
 					if (view instanceof IUiOutputSinkChangeObserver)
-						rcService.tProtocol.unregisterUiOutputSinkChangeObserver((IUiOutputSinkChangeObserver)view);
+						rcService.tProtocolInterface.unregisterUiOutputSinkChangeObserver((IUiOutputSinkChangeObserver)view);
 					if (view instanceof IUiInputSource)
-						rcService.tProtocol.unregisterUiInputSource((IUiInputSource)view);
+						rcService.tProtocolInterface.unregisterUiInputSource((IUiInputSource)view);
 				} catch (Exception e) {e.printStackTrace();}
 			}
 			public void onAdd(View view) {
 				try{
 					if (view instanceof IUiOutputSinkChangeObserver)
-						rcService.tProtocol.registerUiOutputSinkChangeObserver((IUiOutputSinkChangeObserver)view);
+						rcService.tProtocolInterface.registerUiOutputSinkChangeObserver((IUiOutputSinkChangeObserver)view);
 					if (view instanceof IUiInputSource)
-						rcService.tProtocol.registerUiInputSource((IUiInputSource)view);
+						rcService.tProtocolInterface.registerUiInputSource((IUiInputSource)view);
 				} catch (Exception e) {e.printStackTrace();}
 			}
 		});
@@ -116,8 +116,8 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 	protected void onDestroy() {
 		super.onDestroy();
 		if(rcService!=null){
-			rcService.tWifi.disconnectRocketColibriSSID(rcService);
-			rcService.tProtocol.cancelOldCommandJob();
+			rcService.Disconnect();
+			rcService.tProtocolInterface.cancelOldCommandJob();
 		}
 		tDesktopViewManager.release();
 		tDesktopViewManager = null;
@@ -193,7 +193,7 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 
 	@Override
 	protected void onServiceReady() {
-    	rcService.tProtocol.registerUiOutputSinkChangeObserver(this);
+    	rcService.tProtocolInterface.registerUiOutputSinkChangeObserver(this);
 		tDB = rcService.getRocketColibriDB();
 		displayModelNameOnDesktopMenu(getDefaultModelName());
 		tDesktopMenu.onResume(rcService);
@@ -202,13 +202,13 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 	
 	@Override
 	protected void onPause(){
-		rcService.tProtocol.unregisterUiOutputSinkChangeObserver(this);
+		rcService.tProtocolInterface.unregisterUiOutputSinkChangeObserver(this);
     	super.onPause();
 	}
 	
 	private void releaseDesktop(){
     	try{
-    		rcService.tProtocol.release();
+    		rcService.tProtocolInterface.release();
     	}catch(Exception e){}
 	}
 

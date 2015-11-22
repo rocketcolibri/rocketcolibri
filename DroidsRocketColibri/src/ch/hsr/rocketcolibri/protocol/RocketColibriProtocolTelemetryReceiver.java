@@ -23,11 +23,11 @@ public class RocketColibriProtocolTelemetryReceiver
 	DatagramSocket tServerSocket;
 	private int tPort;
 	private RocketColibriProtocolFsm tFsm;
-	private RCProtocol tProtocol;
-	public RocketColibriProtocolTelemetryReceiver(int port, RocketColibriProtocolFsm fsm, RCProtocol proto)
+	private RCProtocolInterface tProtocolInterface;
+	public RocketColibriProtocolTelemetryReceiver(int port, RocketColibriProtocolFsm fsm, RCProtocolInterface rcProtocolUdp)
 	{	
 		tPort = port;
-		tProtocol = proto;
+		tProtocolInterface = rcProtocolUdp;
 		tFsm = fsm;
 	}
 				
@@ -59,7 +59,7 @@ public class RocketColibriProtocolTelemetryReceiver
 				        	RocketColibriMessage msg = msgFactory.Create(receivePacket);
 				        	if(null != msg)
 				        	{
-				        		msg.sendUpdateUiSinkAndSendEvents(tFsm, tProtocol);
+				        		msg.sendUpdateUiSinkAndSendEvents(tFsm, tProtocolInterface);
 				        	}
 				        	else
 				        	{
@@ -89,8 +89,8 @@ public class RocketColibriProtocolTelemetryReceiver
 	}
 
 	public void setTelemetryOffline() {
-		tProtocol.tUsers.removeAllUsers();
-		tProtocol.tVdeoUrl.setVideoUrl("");
+		tProtocolInterface.tUsers.removeAllUsers();
+		tProtocolInterface.tVdeoUrl.setVideoUrl("");
 	}
 	
 	

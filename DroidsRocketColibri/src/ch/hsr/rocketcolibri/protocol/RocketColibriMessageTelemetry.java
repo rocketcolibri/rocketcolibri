@@ -90,8 +90,8 @@ public class RocketColibriMessageTelemetry extends RocketColibriMessage {
 		return false;
 	}
 
-	@Override
-	public void sendUpdateUiSinkAndSendEvents(RocketColibriProtocolFsm fsm, RCProtocol proto) {
+	
+	public void sendUpdateUiSinkAndSendEvents(RocketColibriProtocolFsm fsm, RCProtocolInterface proto) {
 		proto.tVdeoUrl.setVideoUrl(tVideoUrl.getVideoUrl());
 		proto.tUsers.setConnectedUsers(this.tActiveuser, this.tPassivuser);
 		if(null == this.tActiveuser)

@@ -3,7 +3,6 @@
  */
 package ch.hsr.rocketcolibri;
 
-import ch.hsr.rocketcolibri.protocol.WifiConnection;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -32,7 +31,7 @@ public class NetworkChangeReceiver extends BroadcastReceiver {
 		if (currentWifi != null) {
 			String ssid = currentWifi.getSSID();
 			if (ssid != null)
-				connected = ssid.equals(rcService.tWifi.networkSSID);
+				connected = ssid.equals(rcService.tProtocol.getNetworkId());
 		}
 
 		if (connected)
@@ -63,23 +62,23 @@ public class NetworkChangeReceiver extends BroadcastReceiver {
 			IBinder serviceBinder = peekService(context, new Intent(context, RocketColibriService.class));
 			RocketColibriService rcService = ((RocketColibriService.RocketColibriServiceBinder) serviceBinder).getService();
 			
-			if(rcService.tProtocol.getIsEnabled()) {
-				if( rcService.tProtocol.tProtcolConfig.getAutoMode())
+			if(rcService.tProtocolInterface.getIsEnabled()) {
+				if( rcService.tProtocolInterface.tProtcolConfig.getAutoMode())
 				{
 					if (getConnectivityStatus(context, rcService)) {
-						rcService.tProtocol.eventConnectionEstablished();
+						rcService.eventConnectionEstablished();
 					} else {
-						rcService.tProtocol.eventConnectionInterrupted();
+						rcService.eventConnectionInterrupted();
 					}
 				}
 				else
 				{
 					Log.d(TAG, "Autoconnect diabled execute Establish event");
-					rcService.tProtocol.eventConnectionEstablished();
+					rcService.eventConnectionEstablished();
 				}
 			}
 			else
-				rcService.tProtocol.eventConnectionInterrupted();
+				rcService.eventConnectionInterrupted();
 		}catch(NullPointerException e){
 		}
 	}

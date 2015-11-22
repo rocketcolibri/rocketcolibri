@@ -16,6 +16,7 @@ import android.util.Log;
 import ch.hsr.rocketcolibri.db.RocketColibriDB;
 import ch.hsr.rocketcolibri.db.RocketColibriDataHandler;
 import ch.hsr.rocketcolibri.protocol.RCProtocol;
+import ch.hsr.rocketcolibri.protocol.RCProtocolInterface;
 import ch.hsr.rocketcolibri.protocol.RCProtocolUdp;
 import ch.hsr.rocketcolibri.protocol.WifiConnection;
 import ch.hsr.rocketcolibri.view.widget.BluetoothConnectionStatusWidget;
@@ -47,10 +48,9 @@ public class RocketColibriService extends Service  {
 	List <WidgetEntry> tWidgetDirectory= new ArrayList<WidgetEntry>();
 
 	public RCProtocol tProtocol;
+	public RCProtocolInterface tProtocolInterface;
 
 	private RocketColibriDB tRocketColibriDB;
-
-	public WifiConnection tWifi;
 
 	@Override
 	public IBinder onBind(Intent intent) {
@@ -73,8 +73,13 @@ public class RocketColibriService extends Service  {
 		Log.d(TAG, "RocketColibriService started");
 		RocketColibriService.tRunning = true;
 		DefaultViewElementConfigRepo.getInstance(this);
-		this.tWifi = new WifiConnection();
-		tProtocol = new RCProtocolUdp(getUserName()) ;
+		
+		
+		tProtocolInterface = new RCProtocolInterface() ;
+		tProtocol = new RCProtocolUdp(getUserName(), tProtocolInterface) ;
+		
+		tProtocol.addInterface(tProtocolInterface);
+		
 		// list all available Widgets here: 
 		this.tWidgetDirectory.add(new WidgetEntry("Analog Stick", AnalogStickWidget.class.getName(), AnalogStickWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Bluetooth Connection", BluetoothConnectionStatusWidget.class.getName(), BluetoothConnectionStatusWidget.getDefaultViewElementConfig()));
@@ -103,8 +108,8 @@ public class RocketColibriService extends Service  {
         tRocketColibriDB.close();
         tRocketColibriDB = null;
         
-        tProtocol.stopNotifiyUiOutputData();
-        tProtocol.cancelOldCommandJob();
+        tProtocolInterface.stopNotifiyUiOutputData();
+        tProtocolInterface.cancelOldCommandJob();
         
         tRunning = false;
     }
@@ -134,4 +139,46 @@ public class RocketColibriService extends Service  {
 	public List<WidgetEntry> getWidgetEntries(){
 		return tWidgetDirectory;
 	}
+	
+	public void Connect()
+	{
+		tProtocol.Connect(this);
+	}
+	public void Disconnect()
+	{
+		tProtocol.Disconnect(this);
+	}
+	/**
+	 * physical connection established (e.g. Wifi connected)
+	 */
+	public void eventConnectionEstablished() {
+		tProtocolInterface.startNotifiyUiOutputData();
+		tProtocol.eventConnectionEstablished();
+	}
+	
+	/**
+	 * physical connection interrupted
+	 */
+	public void eventConnectionInterrupted() {
+		tProtocolInterface.stopNotifiyUiOutputData();
+		tProtocol.eventConnectionInterrupted();
+	}
+	
+	/**
+	 * User input: start control
+	 * @return true if the event is processed
+	 */
+	public boolean eventUserStartControl(){
+		return tProtocol.eventUserStartControl();
+	}
+	
+	/**
+	 * User input stop control
+	 * @return true if the event is processed
+	 */
+	public boolean eventUserStopControl(){
+		return tProtocol.eventUserStopControl();
+	}
+
+	
 }
