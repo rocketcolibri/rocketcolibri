@@ -42,13 +42,13 @@ public class WifiConnection
 		// get the currently connected Wifi 
 		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
 		oldSSID = wifiInfo.getSSID();
-		networkSSID = "\"" + context.tProtocol.tProtcolInterface.tProtcolConfig.getWpaSsid() + "\"";
+		networkSSID = "\"" + context.tProtocolInterface.tProtcolConfig.getWpaSsid() + "\"";
 		
 	    wifiManager.disconnect(); 
 	    // create the network configuration for the RocketColibri network
 		WifiConfiguration conf = new WifiConfiguration();
 		conf.SSID = networkSSID ;   // Please note the quotes. String should contain ssid in quotes
-		conf.preSharedKey = "\""+context.tProtocol.tProtcolInterface.tProtcolConfig.getWpaPassword()+"\"";
+		conf.preSharedKey = "\""+context.tProtocolInterface.tProtcolConfig.getWpaPassword()+"\"";
 		conf.status = WifiConfiguration.Status.ENABLED;
 		conf.allowedProtocols.set(WifiConfiguration.Protocol.WPA);
 		conf.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.TKIP);

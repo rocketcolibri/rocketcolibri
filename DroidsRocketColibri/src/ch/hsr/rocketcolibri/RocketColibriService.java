@@ -3,22 +3,27 @@
  */
 package ch.hsr.rocketcolibri;
 
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
 
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Binder;
 import android.os.IBinder;
 import android.util.Log;
+import ch.hsr.rocketcolibri.activity.IUiInputSourceProtocolSelector;
 import ch.hsr.rocketcolibri.db.RocketColibriDB;
 import ch.hsr.rocketcolibri.db.RocketColibriDataHandler;
 import ch.hsr.rocketcolibri.protocol.RCProtocol;
 import ch.hsr.rocketcolibri.protocol.RCProtocolInterface;
 import ch.hsr.rocketcolibri.protocol.RCProtocolUdp;
 import ch.hsr.rocketcolibri.protocol.WifiConnection;
+import ch.hsr.rocketcolibri.view.custimizable.ICustomizableView;
+import ch.hsr.rocketcolibri.view.custimizable.ViewElementConfig;
 import ch.hsr.rocketcolibri.view.widget.BluetoothConnectionStatusWidget;
 import ch.hsr.rocketcolibri.view.widget.ConnectedUserInfoWidget;
 import ch.hsr.rocketcolibri.view.widget.ConnectionStatusWidget;
@@ -47,7 +52,7 @@ public class RocketColibriService extends Service  {
 	// GUI Widget collection
 	List <WidgetEntry> tWidgetDirectory= new ArrayList<WidgetEntry>();
 
-	public RCProtocol tProtocol;
+	private RCProtocol tProtocol;
 	public RCProtocolInterface tProtocolInterface;
 
 	private RocketColibriDB tRocketColibriDB;
@@ -76,9 +81,7 @@ public class RocketColibriService extends Service  {
 		
 		
 		tProtocolInterface = new RCProtocolInterface() ;
-		tProtocol = new RCProtocolUdp(getUserName(), tProtocolInterface) ;
 		
-		tProtocol.addInterface(tProtocolInterface);
 		
 		// list all available Widgets here: 
 		this.tWidgetDirectory.add(new WidgetEntry("Analog Stick", AnalogStickWidget.class.getName(), AnalogStickWidget.getDefaultViewElementConfig()));
@@ -142,18 +145,21 @@ public class RocketColibriService extends Service  {
 	
 	public void Connect()
 	{
-		tProtocol.Connect(this);
+		if(null != tProtocol)
+			tProtocol.Connect(this);
 	}
 	public void Disconnect()
 	{
-		tProtocol.Disconnect(this);
+		if(null != tProtocol)
+			tProtocol.Disconnect(this);
 	}
 	/**
 	 * physical connection established (e.g. Wifi connected)
 	 */
 	public void eventConnectionEstablished() {
 		tProtocolInterface.startNotifiyUiOutputData();
-		tProtocol.eventConnectionEstablished();
+		if(null != tProtocol)	
+			tProtocol.eventConnectionEstablished();
 	}
 	
 	/**
@@ -161,7 +167,8 @@ public class RocketColibriService extends Service  {
 	 */
 	public void eventConnectionInterrupted() {
 		tProtocolInterface.stopNotifiyUiOutputData();
-		tProtocol.eventConnectionInterrupted();
+		if(null != tProtocol)
+			tProtocol.eventConnectionInterrupted();
 	}
 	
 	/**
@@ -169,7 +176,10 @@ public class RocketColibriService extends Service  {
 	 * @return true if the event is processed
 	 */
 	public boolean eventUserStartControl(){
-		return tProtocol.eventUserStartControl();
+		if(null != tProtocol)
+			return tProtocol.eventUserStartControl();
+		else
+			return false;
 	}
 	
 	/**
@@ -177,8 +187,38 @@ public class RocketColibriService extends Service  {
 	 * @return true if the event is processed
 	 */
 	public boolean eventUserStopControl(){
-		return tProtocol.eventUserStopControl();
+		if(null != tProtocol)
+			return tProtocol.eventUserStopControl();
+		else
+			return false;
 	}
 
 	
+	
+	/**
+	 * creates the tProtocol object
+	 * @param protocolSelectorObject
+	 * @return
+	 */
+	public boolean protocolFactory(IUiInputSourceProtocolSelector protocolSelectorObject) throws Exception
+	{
+		if(null != tProtocol)
+		{
+			tProtocol.removeInterface();
+			tProtocol.Disconnect(this);
+		}
+	    Class<?> c = Class.forName("ch.hsr.rocketcolibri.protocol."+ protocolSelectorObject.getProtocolName());
+	    Constructor<?> cons = c.getConstructor(String.class, RCProtocolInterface.class);
+	    tProtocol = (RCProtocol)cons.newInstance(this.getUserName(), this.tProtocolInterface);   
+	    tProtocol.Connect(this);
+		return true;
+	}
+	
+	public String getNetworkId()
+	{
+		if (null == tProtocol)
+			return "";
+		else
+			return tProtocol.getNetworkId();		
+	}
 }

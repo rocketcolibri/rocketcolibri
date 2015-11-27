@@ -31,7 +31,7 @@ public class NetworkChangeReceiver extends BroadcastReceiver {
 		if (currentWifi != null) {
 			String ssid = currentWifi.getSSID();
 			if (ssid != null)
-				connected = ssid.equals(rcService.tProtocol.getNetworkId());
+				connected = ssid.equals(rcService.getNetworkId());
 		}
 
 		if (connected)

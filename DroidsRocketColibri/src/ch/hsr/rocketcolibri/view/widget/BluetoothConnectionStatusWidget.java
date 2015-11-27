@@ -18,6 +18,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import ch.hsr.rocketcolibri.R;
 import ch.hsr.rocketcolibri.RCConstants;
+import ch.hsr.rocketcolibri.activity.IUiInputSourceProtocolSelector;
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.s;
 import ch.hsr.rocketcolibri.ui_data.input.IUiInputSource;
 import ch.hsr.rocketcolibri.ui_data.input.UiInputData;
@@ -32,7 +33,7 @@ import ch.hsr.rocketcolibri.view.custimizable.ModusChangeListener;
 import ch.hsr.rocketcolibri.view.custimizable.ViewElementConfig;
 
 public class BluetoothConnectionStatusWidget extends View implements
-		ICustomizableView, IUiOutputSinkChangeObserver, IUiInputSource {
+		ICustomizableView, IUiOutputSinkChangeObserver, IUiInputSource, IUiInputSourceProtocolSelector {
 
 	
 	protected ViewElementConfig tViewElementConfig;
@@ -241,6 +242,11 @@ public class BluetoothConnectionStatusWidget extends View implements
 		}catch(Exception e){
 			return false;
 		}
+	}
+
+	@Override
+	public String getProtocolName() {
+		return "RCProtocolBluetooth";
 	}
 
 }

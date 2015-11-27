@@ -132,13 +132,13 @@ public class DesktopMenu {
 		tWifi = (ToggleButton)findViewById(R.id.menu_action_main_wifi);
 		tWifi.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
 		    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-		    	tService.tProtocol.tProtcolInterface.setIsEnabled(isChecked);
+		    	tService.tProtocolInterface.setIsEnabled(isChecked);
 	    		if (isChecked) { 
-	    			if(tService.tProtocol.tProtcolInterface.tProtcolConfig.getAutoMode())
+	    			if(tService.tProtocolInterface.tProtcolConfig.getAutoMode())
 	    				tService.Connect();
 	    			else
 	    			{
-    					tService.tProtocol.eventConnectionEstablished();
+    					tService.eventConnectionEstablished();
 	    			}
 	    				
 	    			// If WiFi is enabled, we are in observer mode by default
@@ -151,7 +151,7 @@ public class DesktopMenu {
 
 		        	tOperateMode.setClickable(true);
 	    		} else {
-	    			if(tService.tProtocol.tProtcolInterface.tProtcolConfig.getAutoMode())
+	    			if(tService.tProtocolInterface.tProtcolConfig.getAutoMode())
 	    				tService.Connect();
 	    			else
 	    				tService.Disconnect();
@@ -172,7 +172,7 @@ public class DesktopMenu {
 		tObserveMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
                 if (isChecked){
-                    tService.tProtocol.eventUserStopControl();
+                    tService.eventUserStopControl();
 
                     // Observe mode is activated deactivate operate button.
                     // Click will be enabled for starting operate mode
@@ -190,7 +190,7 @@ public class DesktopMenu {
 		tOperateMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
                 if (isChecked){
-                    if (tService.tProtocol.tProtcolInterface.tConnState.getState() == s.CONN_LCK_OUT) {
+                    if (tService.tProtocolInterface.tConnState.getState() == s.CONN_LCK_OUT) {
                     	Toast.makeText(tContext, "Operate mode locked by another user!", Toast.LENGTH_SHORT).show();
 
                     	// We have to stay in observer mode and click must be active for operate button only
@@ -199,7 +199,7 @@ public class DesktopMenu {
                     	tOperateMode.setChecked(false);
 			        	tOperateMode.setClickable(true);
                     } else {
-	                	tService.tProtocol.eventUserStartControl();
+	                	tService.eventUserStartControl();
 
 	                	// Operate mode is activated deactivate observe button.
 	                    // Click will be enabled for starting observe mode

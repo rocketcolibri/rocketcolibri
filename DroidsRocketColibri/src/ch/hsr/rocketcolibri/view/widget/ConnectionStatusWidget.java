@@ -21,6 +21,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import ch.hsr.rocketcolibri.R;
 import ch.hsr.rocketcolibri.RCConstants;
+import ch.hsr.rocketcolibri.activity.IUiInputSourceProtocolSelector;
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.s;
 import ch.hsr.rocketcolibri.ui_data.input.IUiInputSource;
 import ch.hsr.rocketcolibri.ui_data.input.UiInputData;
@@ -39,7 +40,7 @@ import ch.hsr.rocketcolibri.view.custimizable.ViewElementConfig;
  * 
  *  The status of the connection is indicated with a icon according to the Systemschnittstellen document 
  */
-public class ConnectionStatusWidget extends View implements ICustomizableView, IUiOutputSinkChangeObserver, IUiInputSource{
+public class ConnectionStatusWidget extends View implements ICustomizableView, IUiOutputSinkChangeObserver, IUiInputSource, IUiInputSourceProtocolSelector {
 
 	protected ViewElementConfig tViewElementConfig;
 	protected RCWidgetConfig tWidgetConfig;
@@ -247,6 +248,11 @@ public class ConnectionStatusWidget extends View implements ICustomizableView, I
 		List<UiInputData> list = new ArrayList<UiInputData>();
 		list.add(tProtocolSettings);
 	    return list;
+	}
+
+	@Override
+	public String getProtocolName() {
+		return "RCProtocolUdp";
 	}
 
 }

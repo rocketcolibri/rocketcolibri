@@ -103,10 +103,16 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 			}
 			public void onAdd(View view) {
 				try{
+					
+					if (view instanceof IUiInputSourceProtocolSelector)
+						rcService.protocolFactory((IUiInputSourceProtocolSelector)view);
+					
 					if (view instanceof IUiOutputSinkChangeObserver)
 						rcService.tProtocolInterface.registerUiOutputSinkChangeObserver((IUiOutputSinkChangeObserver)view);
 					if (view instanceof IUiInputSource)
 						rcService.tProtocolInterface.registerUiInputSource((IUiInputSource)view);
+					
+
 				} catch (Exception e) {e.printStackTrace();}
 			}
 		});
