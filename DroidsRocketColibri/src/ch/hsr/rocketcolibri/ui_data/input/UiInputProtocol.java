@@ -2,6 +2,7 @@ package ch.hsr.rocketcolibri.ui_data.input;
 
 public class UiInputProtocol extends UiInputData {
 
+	// IP connection
 	static final int tPortDefault = 30001;
 	static final String tIpDefault = "192.168.200.1";
 	static final String tWpaPasswordDefault = "1234567890";
@@ -11,9 +12,11 @@ public class UiInputProtocol extends UiInputData {
 	String tIpAddressServoController = tIpDefault;
 	String tWpaPassword = tWpaPasswordDefault;
 	String tWpaSsid = tWpaSsidDefault;
-	
-	int tPortServoController = tPortDefault; 
-	
+	int tPortServoController = tPortDefault;
+
+	// Bluetooth connetion
+	static final String tBluetoothDeviceDefault = "";
+	String tBluetoothDevice = tBluetoothDeviceDefault;
 	
 	public void setIpAddress(String address) 
 	{
@@ -40,6 +43,11 @@ public class UiInputProtocol extends UiInputData {
 		tAutoMode = mode;
 	}
 	
+	public void setBluetoothDevice(String bluetoothdevice)
+	{
+		tBluetoothDevice = bluetoothdevice;
+	}
+	
 	public String getIpAddress()
 	{
 		return tIpAddressServoController;
@@ -63,5 +71,10 @@ public class UiInputProtocol extends UiInputData {
 	public String getWpaSsid()
 	{
 		return tWpaSsid;
+	}
+	
+	public String getBluetoothDevice()
+	{
+		return tBluetoothDevice;
 	}
 }

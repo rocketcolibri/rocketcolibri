@@ -77,11 +77,7 @@ public class BluetoothConnectionStatusWidget extends View implements
 	private void initDefaultProtocolConfig(){
 		if(tWidgetConfig.protocolMap==null){
 			tWidgetConfig.protocolMap = new HashMap<String, String>();
-			tWidgetConfig.protocolMap.put(RCConstants.AUTOCONNECT, Boolean.valueOf(tProtocolSettings.getAutoMode()).toString());
-			tWidgetConfig.protocolMap.put(RCConstants.IP_SERVOCONTROLLER, String.valueOf(tProtocolSettings.getIpAddress()).toString());
-			tWidgetConfig.protocolMap.put(RCConstants.PORT_SERVOCONTROLLER, Integer.valueOf(tProtocolSettings.getPort()).toString());
-			tWidgetConfig.protocolMap.put(RCConstants.WPA_PASSWORD, String.valueOf(tProtocolSettings.getWpaPassword()).toString());
-			tWidgetConfig.protocolMap.put(RCConstants.WPA_SSID, String.valueOf(tProtocolSettings.getWpaSsid()).toString());
+			tWidgetConfig.protocolMap.put(RCConstants.BLUETOOTH_DEVICE, String.valueOf(tProtocolSettings.getBluetoothDevice()).toString());
 		}else{
 			updateProtocolMap();
 		}
@@ -140,7 +136,7 @@ public class BluetoothConnectionStatusWidget extends View implements
 	public List<UiInputData> getUiInputSourceList() {
 		List<UiInputData> list = new ArrayList<UiInputData>();
 		list.add(tProtocolSettings);
-		return null;
+		return list;
 	}
 
 	@Override
@@ -213,11 +209,8 @@ public class BluetoothConnectionStatusWidget extends View implements
 	@Override
 	public void updateProtocolMap()  {
 		try{
-			tProtocolSettings.setAuto(getProtocolMapBoolean(RCConstants.AUTOCONNECT));
-			tProtocolSettings.setIpAddress(getProtocolMapString(RCConstants.IP_SERVOCONTROLLER));
-			tProtocolSettings.setPort(getProtocolMapInt(RCConstants.PORT_SERVOCONTROLLER));
-			tProtocolSettings.setWpaPassword(getProtocolMapString(RCConstants.WPA_PASSWORD));
-			tProtocolSettings.setWpaSsid(getProtocolMapString(RCConstants.WPA_SSID));
+			tProtocolSettings.setBluetoothDevice(getProtocolMapString(RCConstants.BLUETOOTH_DEVICE));
+
 		}catch(Exception e){
 			e.printStackTrace();
 		}

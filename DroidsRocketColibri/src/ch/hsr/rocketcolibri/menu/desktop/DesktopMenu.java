@@ -172,13 +172,14 @@ public class DesktopMenu {
 		tObserveMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
                 if (isChecked){
-                    tService.eventUserStopControl();
-
-                    // Observe mode is activated deactivate operate button.
-                    // Click will be enabled for starting operate mode
-                    tOperateMode.setChecked(false);
-		        	tOperateMode.setClickable(true);
-		        	tObserveMode.setClickable(false);
+                    if(tService.eventUserStopControl())
+                    {
+	                    // Observe mode is activated deactivate operate button.
+	                    // Click will be enabled for starting operate mode
+	                    tOperateMode.setChecked(false);
+			        	tOperateMode.setClickable(true);
+			        	tObserveMode.setClickable(false);
+                    }
 		        }
 		    }
 		});
@@ -199,13 +200,14 @@ public class DesktopMenu {
                     	tOperateMode.setChecked(false);
 			        	tOperateMode.setClickable(true);
                     } else {
-	                	tService.eventUserStartControl();
-
-	                	// Operate mode is activated deactivate observe button.
-	                    // Click will be enabled for starting observe mode
-			        	tObserveMode.setChecked(false);
-			        	tObserveMode.setClickable(true);
-			        	tOperateMode.setClickable(false);
+	                	if(tService.eventUserStartControl())
+	                	{
+		                	// Operate mode is activated deactivate observe button.
+		                    // Click will be enabled for starting observe mode
+				        	tObserveMode.setChecked(false);
+				        	tObserveMode.setClickable(true);
+				        	tOperateMode.setClickable(false);
+	                	}
                     }
 		        }
 		    }

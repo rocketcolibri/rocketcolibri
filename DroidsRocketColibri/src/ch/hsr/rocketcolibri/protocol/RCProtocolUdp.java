@@ -23,6 +23,9 @@ import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.e;
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.s;
 import ch.hsr.rocketcolibri.ui_data.input.UiInputSourceChannel;
 import ch.hsr.rocketcolibri.fsm.Action;
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.content.Context;
 import android.util.Log;
 
 /**
@@ -54,11 +57,19 @@ public class RCProtocolUdp extends RCProtocol{
 	
 	
 	
-	public RCProtocolUdp( String username, RCProtocolInterface protoIf) 
+	public RCProtocolUdp( Context context, RCProtocolInterface protoIf) 
 	{
 		this.tWifi = new WifiConnection();
 		this.tProtcolInterface = protoIf;
-		this.tUsername = username;
+		
+		AccountManager accountManager = AccountManager.get(context);
+		try{
+		    Account[] accounts =  accountManager.getAccountsByType("com.google");
+		    this.tUsername = accounts[0].name;
+		}catch(Exception e){
+			this.tUsername = "unknown";
+		}
+		
 		this.tFsm = new RocketColibriProtocolFsm(s.DISC);
 		this.tTelemetryReceiver = new RocketColibriProtocolTelemetryReceiver( tProtcolInterface.tProtcolConfig.getPort(), tFsm, tProtcolInterface);
 		// don't send any message

@@ -56,11 +56,13 @@ public class RCConstants {
 	private static final String _PORT_SERVOCONTROLLER = "port_servocontroller";
 	private static final String _WPA_PASSWORD = "wpa_password";
 	private static final String _WPA_SSID = "wpa_ssid";
+	private static final String _BLUETOOTH_DEVICE = "bluetooth_device";
 	public static final String AUTOCONNECT = PREFIX+_AUTOCONNECT;
 	public static final String IP_SERVOCONTROLLER = PREFIX+_IP_SERVOCONTROLLER;
 	public static final String PORT_SERVOCONTROLLER = PREFIX+_PORT_SERVOCONTROLLER;
 	public static final String WPA_PASSWORD = PREFIX+_WPA_PASSWORD;
 	public static final String WPA_SSID = PREFIX+_WPA_SSID;
+	public static final String BLUETOOTH_DEVICE = PREFIX+_BLUETOOTH_DEVICE;
 	
 	/**
 	 * @return DataType is just used to
@@ -76,6 +78,7 @@ public class RCConstants {
 		if(key.contains(_IP_SERVOCONTROLLER)) return DataType.STRING;
 		if(key.contains(_WPA_PASSWORD)) return DataType.STRING;
 		if(key.contains(_WPA_SSID)) return DataType.STRING;
+		if(key.contains(_BLUETOOTH_DEVICE)) return DataType.STRING;
 //		if(key.contains(_MIN_RANGE)) return DataType.INT;
 //		if(key.contains(_MAX_RANGE)) return DataType.INT;
 //		if(key.contains(_DEFAULT_POSITION)) return DataType.INT;

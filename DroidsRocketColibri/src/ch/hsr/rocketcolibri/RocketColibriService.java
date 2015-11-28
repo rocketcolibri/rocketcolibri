@@ -62,16 +62,6 @@ public class RocketColibriService extends Service  {
 		return tBinder;
 	}
 	
-	private String getUserName(){
-		AccountManager accountManager = AccountManager.get(this);
-		try{
-	 	    Account[] accounts =  accountManager.getAccountsByType("com.google");
-	 	    return accounts[0].name;
-		}catch(Exception e){
-			return "unknown";
-		}
-	}
-	
 	@Override
 	public void onCreate() {
 		super.onCreate();
@@ -181,7 +171,7 @@ public class RocketColibriService extends Service  {
 		else
 			return false;
 	}
-	
+
 	/**
 	 * User input stop control
 	 * @return true if the event is processed
@@ -193,8 +183,6 @@ public class RocketColibriService extends Service  {
 			return false;
 	}
 
-	
-	
 	/**
 	 * creates the tProtocol object
 	 * @param protocolSelectorObject
@@ -208,8 +196,8 @@ public class RocketColibriService extends Service  {
 			tProtocol.Disconnect(this);
 		}
 	    Class<?> c = Class.forName("ch.hsr.rocketcolibri.protocol."+ protocolSelectorObject.getProtocolName());
-	    Constructor<?> cons = c.getConstructor(String.class, RCProtocolInterface.class);
-	    tProtocol = (RCProtocol)cons.newInstance(this.getUserName(), this.tProtocolInterface);   
+	    Constructor<?> cons = c.getConstructor(Context.class, RCProtocolInterface.class);
+	    tProtocol = (RCProtocol)cons.newInstance(this, this.tProtocolInterface);   
 	    tProtocol.Connect(this);
 		return true;
 	}
