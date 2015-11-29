@@ -209,6 +209,7 @@ public class BluetoothConnectionStatusWidget extends View implements
 	@Override
 	public void updateProtocolMap()  {
 		try{
+			tProtocolSettings.setAuto(false);
 			tProtocolSettings.setBluetoothDevice(getProtocolMapString(RCConstants.BLUETOOTH_DEVICE));
 
 		}catch(Exception e){

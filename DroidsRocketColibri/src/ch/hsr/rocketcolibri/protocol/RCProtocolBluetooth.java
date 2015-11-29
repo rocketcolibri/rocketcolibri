@@ -24,19 +24,24 @@ public class RCProtocolBluetooth extends RCProtocol {
 	public RCProtocolBluetooth( Context context, RCProtocolInterface protoIf) 
 	{
 		this.tProtcolInterface = protoIf;
+		this.tProtcolInterface.tProtcolConfig.setAuto(false);
+		tProtcolInterface.tConnState.setState(s.DISC);
+		tBtSerial = new BtSerial(context);
 	}
 	
 	public void Connect(RocketColibriService context)
 	{
-		tBtSerial = new BtSerial(context);
+		
 	}
 	
 	public void Disconnect(RocketColibriService contex)
 	{
-		
+		cancelOldCommandJob();
+		tBtSerial.disconnect();
+		tProtcolInterface.tConnState.setState(s.DISC);
 	}
 	public void eventConnectionEstablished() {
-
+		
 	}
 	
 	/**

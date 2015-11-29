@@ -198,8 +198,7 @@ public class RocketColibriService extends Service  {
 	    Class<?> c = Class.forName("ch.hsr.rocketcolibri.protocol."+ protocolSelectorObject.getProtocolName());
 	    Constructor<?> cons = c.getConstructor(Context.class, RCProtocolInterface.class);
 	    tProtocol = (RCProtocol)cons.newInstance(this, this.tProtocolInterface);   
-	    tProtocol.Connect(this);
-		return true;
+	    return true;
 	}
 	
 	public String getNetworkId()
