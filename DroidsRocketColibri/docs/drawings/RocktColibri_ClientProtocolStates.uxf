@@ -98,9 +98,8 @@ E2: Device disconnected to SSID="RocketColibri"
 E3: Receive Telemetry Data message with activeip = ""
 E4: Receive Telemetry Data message with activeip = "user X"
 E5: Receive Telemetry Data message with activeip = "own user"
-E6: User initiates a 'Control' input
-E7: User initiates 'Observe' 
-E8: Timeout Telemetry Commands
+E6: User Click
+E7: Timeout Telemetry Commands
 
 Actions
 A1: start sending hello commands
@@ -178,7 +177,7 @@ E5
       <h>510</h>
     </coordinates>
     <panel_attributes>lt=&lt;-
-E7
+E6
 A4, A1</panel_attributes>
     <additional_attributes>170;30;60;30;60;490;170;490</additional_attributes>
   </element>
@@ -191,7 +190,7 @@ A4, A1</panel_attributes>
       <h>94</h>
     </coordinates>
     <panel_attributes>lt=&lt;-
-E8
+E7
 A1, A4</panel_attributes>
     <additional_attributes>290;50;30;50</additional_attributes>
   </element>
@@ -228,7 +227,7 @@ E4</panel_attributes>
       <h>320</h>
     </coordinates>
     <panel_attributes>lt=&lt;-
-E7
+E6
 A4, A1</panel_attributes>
     <additional_attributes>150;30;60;30;60;300;150;300</additional_attributes>
   </element>

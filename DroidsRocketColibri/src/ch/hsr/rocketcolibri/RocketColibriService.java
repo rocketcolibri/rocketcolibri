@@ -29,6 +29,7 @@ import ch.hsr.rocketcolibri.view.widget.ConnectedUserInfoWidget;
 import ch.hsr.rocketcolibri.view.widget.ConnectionStatusWidget;
 import ch.hsr.rocketcolibri.view.widget.DefaultViewElementConfigRepo;
 import ch.hsr.rocketcolibri.view.widget.AnalogStickWidget;
+import ch.hsr.rocketcolibri.view.widget.HobbyKingWifiReceiverConnectionWidget;
 import ch.hsr.rocketcolibri.view.widget.MotionControlWidget;
 import ch.hsr.rocketcolibri.view.widget.RotaryKnobWidget;
 import ch.hsr.rocketcolibri.view.widget.SwitchWidget;
@@ -77,6 +78,7 @@ public class RocketColibriService extends Service  {
 		this.tWidgetDirectory.add(new WidgetEntry("Analog Stick", AnalogStickWidget.class.getName(), AnalogStickWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Bluetooth Connection", BluetoothConnectionStatusWidget.class.getName(), BluetoothConnectionStatusWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Wifi Connection", ConnectionStatusWidget.class.getName(), ConnectionStatusWidget.getDefaultViewElementConfig()));
+		this.tWidgetDirectory.add(new WidgetEntry("HobbyKing Wifi Receiver", HobbyKingWifiReceiverConnectionWidget.class.getName(), HobbyKingWifiReceiverConnectionWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("User Info", ConnectedUserInfoWidget.class.getName(), ConnectedUserInfoWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Video Stream", VideoStreamWidget.class.getName(), VideoStreamWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Switch", SwitchWidget.class.getName(), SwitchWidget.getDefaultViewElementConfig()));
@@ -165,24 +167,24 @@ public class RocketColibriService extends Service  {
 	 * User input: start control
 	 * @return true if the event is processed
 	 */
-	public boolean eventUserStartControl(){
+	public boolean eventUserInput(){
 		if(null != tProtocol)
-			return tProtocol.eventUserStartControl();
+			return tProtocol.eventUserInput();
 		else
 			return false;
 	}
-
-	/**
-	 * User input stop control
-	 * @return true if the event is processed
-	 */
-	public boolean eventUserStopControl(){
+	public boolean eventUserDisconnectLayer1(){
 		if(null != tProtocol)
-			return tProtocol.eventUserStopControl();
+			return tProtocol.eventUserInputDisconnectLayer1(this);
 		else
 			return false;
 	}
-
+	public boolean eventUserConnectLayer1(){
+		if(null != tProtocol)
+			return tProtocol.eventUserInputConnectLayer1(this);
+		else
+			return false;
+	}
 	/**
 	 * creates the tProtocol object
 	 * @param protocolSelectorObject

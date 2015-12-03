@@ -290,7 +290,7 @@ public class RCProtocolUdp extends RCProtocol{
 	Action<RocketColibriProtocolFsm> updateState = new Action<RocketColibriProtocolFsm>() {
 		public void apply(RocketColibriProtocolFsm fsm, Object event,	Object nextState) 
 		{
-			Log.d(TAG, "execute action updateState");
+			Log.d(TAG, "execute action updateState" + nextState);
 			tProtcolInterface.tConnState.setState((s)nextState);
 		}
 	};
@@ -317,33 +317,37 @@ public class RCProtocolUdp extends RCProtocol{
 	 * User input: start control
 	 * @return true if the event is processed
 	 */
-	
-	public boolean eventUserStartControl(){
-		tFsm.queue(e.E6_USR_CONNECT);
+	@Override
+	public boolean eventUserInput(){
+		tFsm.queue(e.E6_USR_CLICK);
 		tFsm.processOutstandingEvents();
 		return true;
 	}
-	
+
 	/**
-	 * User input stop control
+	 * User input: start control
 	 * @return true if the event is processed
 	 */
-	
-	public boolean eventUserStopControl(){
-		tFsm.queue(e.E7_USR_OBSERVE);
-		tFsm.processOutstandingEvents();
+	@Override
+	public boolean eventUserInputDisconnectLayer1(Context context){
+		tWifi.disconnectRocketColibriSSID(context);
 		return true;
 	}
-	
+
+	/**
+	 * User input: start control
+	 * @return true if the event is processed
+	 */
+	@Override
+	public boolean eventUserInputConnectLayer1(Context context){
+		tWifi.connectRocketColibriSSID((RocketColibriService)context);
+		return true;
+	}
+
 	public String getUserName(){
 		return tUsername;
 	}
 	
-	@Override
-	public void Connect(RocketColibriService context)
-	{
-		tWifi.connectRocketColibriSSID(context);
-	}
 	public String getNetworkId()
 	{
 		return tWifi.networkSSID;

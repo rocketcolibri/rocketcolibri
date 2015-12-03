@@ -44,18 +44,24 @@ public class RCProtocol{
 	
 	
 	/**
-	 * User input stop control
+	 * User input start/stop control
 	 * @return true if the event is processed
 	 */
-	
-	public boolean eventUserStopControl(){
+	public boolean eventUserInput(){
 		return true;
 	}
 	
-	public boolean eventUserStartControl(){
+	/**
+	 * User input start/stop control
+	 * @return true if the event is processed
+	 */
+	public boolean eventUserInputDisconnectLayer1(Context context){
 		return true;
 	}
-	
+	public boolean eventUserInputConnectLayer1(Context context){
+		return true;
+	}
+
 	public String getNetworkId()
 	{
 		return "";

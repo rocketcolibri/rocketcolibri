@@ -100,7 +100,7 @@ public class RocketColibriProtocolTelemetryReceiver
 	private void handleTimeout() 
 	{
 		setTelemetryOffline();
-		tFsm.queue(e.E8_TIMEOUT);
+		tFsm.queue(e.E7_TIMEOUT);
 		tFsm.processNextEvent();
 	}
 }

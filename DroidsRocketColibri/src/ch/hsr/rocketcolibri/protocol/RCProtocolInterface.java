@@ -177,15 +177,4 @@ public class RCProtocolInterface implements IUiOutputSinkChangeObservable{
 		for (UiOutputDataType type : UiOutputDataType.values()) 
 			tUiOutputSinkChangeObserver.put(type, new ArrayList<IUiOutputSinkChangeObserver>());
 	}
-
-	public void setIsEnabled(boolean state)
-	{
-		tIsEnabled = state;
-	}
-	
-	public boolean getIsEnabled()
-	{
-		return tIsEnabled;
-	}
-	
 }

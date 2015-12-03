@@ -5,10 +5,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import ch.hsr.rocketcolibri.RocketColibriService;
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.s;
 import ch.hsr.rocketcolibri.protocol.bluetooth.BtSerial;
@@ -56,13 +52,27 @@ public class RCProtocolBluetooth extends RCProtocol {
 	 * User input stop control
 	 * @return true if the event is processed
 	 */
+	@Override
+	public boolean eventUserInput(){
+		if (tBtSerial.isConnected())
+		{
+			tProtcolInterface.tConnState.setState(s.CONN_CONTROL);
+			startSendingChannelData();
+			return true;
+		}
+		else
+			tProtcolInterface.tConnState.setState(s.DISC);
+		return false;
+	}
 	
-	public boolean eventUserStopControl(){
+	@Override
+	public boolean eventUserInputDisconnectLayer1(Context context){
+		tBtSerial.disconnect();
+		return tBtSerial.isConnected();
+	}
+	public boolean eventUserInputConnectLayer1(Context context){
 		String[] btDevicesMac = tBtSerial.list(false);
 		String[] btDevices = tBtSerial.list(true);
-		
-		tBtSerial.disconnect();
-		
 		for(int i=0; i<btDevices.length; i++)
 		{
 			if(btDevices[i].contains(this.tProtcolInterface.tProtcolConfig.getBluetoothDevice())){
@@ -71,25 +81,15 @@ public class RCProtocolBluetooth extends RCProtocol {
 				if (!retval)
 				{
 					Log.d("PCProtocolBluetooth: ", "connection to" + btDevices[i] + " failed" );
-					tProtcolInterface.tConnState.setState(s.DISC);
-				}
-				else
-				{
-					tProtcolInterface.tConnState.setState(s.CONN_CONTROL);
-					startSendingChannelData();
 				}
 				return retval;		
 			}
 		}
 		Log.d("PCProtocolBluetooth: ", "device not found!");
-		return false;
+		return tBtSerial.isConnected();
 	}
-	
-	public boolean eventUserStartControl(){
-		return true;
-	}
-	
 
+	
 	void startSendingChannelData() {
 		cancelOldCommandJob();
 		final Runnable every20ms = new Runnable() 
@@ -115,7 +115,7 @@ public class RCProtocolBluetooth extends RCProtocol {
 		};
 		if(null != this.executorFuture)
 			this.executorFuture.cancel(true);
-		this.executorFuture = scheduler.scheduleAtFixedRate(every20ms, 0, 20, TimeUnit.MILLISECONDS);
+		this.executorFuture = scheduler.scheduleAtFixedRate(every20ms, 0, 50, TimeUnit.MILLISECONDS);
 	}
 	
 	/**

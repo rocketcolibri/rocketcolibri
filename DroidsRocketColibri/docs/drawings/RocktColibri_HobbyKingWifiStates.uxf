@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="13.2">
+  <zoom_level>10</zoom_level>
+  <element>
+    <type>com.baselet.element.old.element.State</type>
+    <coordinates>
+      <x>600</x>
+      <y>100</y>
+      <w>180</w>
+      <h>80</h>
+    </coordinates>
+    <panel_attributes>RC_DISCONNECTED</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.State</type>
+    <coordinates>
+      <x>600</x>
+      <y>240</y>
+      <w>180</w>
+      <h>80</h>
+    </coordinates>
+    <panel_attributes>RC_OBSERVE</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Relation</type>
+    <coordinates>
+      <x>650</x>
+      <y>150</y>
+      <w>74</w>
+      <h>110</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+E1
+</panel_attributes>
+    <additional_attributes>40;90;40;30</additional_attributes>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Relation</type>
+    <coordinates>
+      <x>650</x>
+      <y>290</y>
+      <w>76</w>
+      <h>120</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+E6
+A1</panel_attributes>
+    <additional_attributes>40;100;40;30</additional_attributes>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Note</type>
+    <coordinates>
+      <x>920</x>
+      <y>90</y>
+      <w>430</w>
+      <h>210</h>
+    </coordinates>
+    <panel_attributes>Events
+E1: Wifi connected
+E2: Wifi disconnected
+E3: Socket Interrupted / Socket Error
+E6: User Click
+E7: Timeout Telemetry Commands
+
+Actions
+A1: send channel data
+A2: stop sending channel data
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Relation</type>
+    <coordinates>
+      <x>470</x>
+      <y>260</y>
+      <w>150</w>
+      <h>190</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+E6
+A2</panel_attributes>
+    <additional_attributes>130;30;40;30;40;170;130;170</additional_attributes>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Relation</type>
+    <coordinates>
+      <x>340</x>
+      <y>100</y>
+      <w>280</w>
+      <h>370</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+E2
+A2</panel_attributes>
+    <additional_attributes>260;30;40;30;40;350;260;350</additional_attributes>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.InitialState</type>
+    <coordinates>
+      <x>680</x>
+      <y>40</y>
+      <w>20</w>
+      <h>20</h>
+    </coordinates>
+    <panel_attributes/>
+    <additional_attributes/>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Relation</type>
+    <coordinates>
+      <x>660</x>
+      <y>20</y>
+      <w>50</w>
+      <h>100</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-</panel_attributes>
+    <additional_attributes>30;80;30;30</additional_attributes>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.State</type>
+    <coordinates>
+      <x>600</x>
+      <y>390</y>
+      <w>180</w>
+      <h>80</h>
+    </coordinates>
+    <panel_attributes>RC_CONNECTED_ACTIV</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Relation</type>
+    <coordinates>
+      <x>750</x>
+      <y>250</y>
+      <w>136</w>
+      <h>200</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+E3
+A2</panel_attributes>
+    <additional_attributes>30;30;100;30;100;180;30;180</additional_attributes>
+  </element>
+  <element>
+    <type>com.baselet.element.old.element.Relation</type>
+    <coordinates>
+      <x>470</x>
+      <y>130</y>
+      <w>150</w>
+      <h>150</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+E2
+A2</panel_attributes>
+    <additional_attributes>130;30;40;30;40;130;130;130</additional_attributes>
+  </element>
+</diagram>

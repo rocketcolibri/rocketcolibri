@@ -132,84 +132,26 @@ public class DesktopMenu {
 		tWifi = (ToggleButton)findViewById(R.id.menu_action_main_wifi);
 		tWifi.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
 		    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-		    	tService.tProtocolInterface.setIsEnabled(isChecked);
-	    		if (isChecked) { 
-	    			if(tService.tProtocolInterface.tProtcolConfig.getAutoMode())
-	    				tService.Connect();
-	    			else
-	    			{
-    					tService.eventConnectionEstablished();
-	    			}
-	    				
-	    			// If WiFi is enabled, we are in observer mode by default
-	    			// setting observer button active and disabling click because
-	    			// in this case only operate button can be clicked
-		        	tObserveMode.setVisibility(View.VISIBLE);
-		        	tOperateMode.setVisibility(View.VISIBLE);
-		        	tObserveMode.setChecked(true);
-		        	tObserveMode.setClickable(false);
-
-		        	tOperateMode.setClickable(true);
-	    		} else {
-	    			if(tService.tProtocolInterface.tProtcolConfig.getAutoMode())
-	    				tService.Connect();
-	    			else
-	    				tService.Disconnect();
-	    			
-		        	// If WiFi is disabled, none of the modes
-		        	// can be active, disabling both buttons
-		        	tObserveMode.setVisibility(View.GONE);
-		        	tOperateMode.setVisibility(View.GONE);
-		        	tObserveMode.setChecked(false);
-		        	tOperateMode.setChecked(false);
-		        	tObserveMode.setClickable(false);
-		        	tOperateMode.setClickable(false);
-		        }
+		    	if (isChecked)
+		    		tService.eventUserDisconnectLayer1();
+		    	else
+		    		tService.eventUserConnectLayer1();	    		
 		    }
 		});
 		
 		tObserveMode = (ToggleButton)findViewById(R.id.menu_action_observe_mode);
 		tObserveMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-                if (isChecked){
-                    if(tService.eventUserStopControl())
-                    {
-	                    // Observe mode is activated deactivate operate button.
-	                    // Click will be enabled for starting operate mode
-	                    tOperateMode.setChecked(false);
-			        	tOperateMode.setClickable(true);
-			        	tObserveMode.setClickable(false);
-                    }
-		        }
+            	tService.eventUserInput();
 		    }
 		});
-    	tObserveMode.setVisibility(View.GONE);
-		tObserveMode.setClickable(false);
-		tObserveMode.setChecked(false);
+    	tObserveMode.setClickable(true);
+		
 
 		tOperateMode = (ToggleButton)findViewById(R.id.menu_action_operate_mode);
 		tOperateMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-                if (isChecked){
-                    if (tService.tProtocolInterface.tConnState.getState() == s.CONN_LCK_OUT) {
-                    	Toast.makeText(tContext, "Operate mode locked by another user!", Toast.LENGTH_SHORT).show();
-
-                    	// We have to stay in observer mode and click must be active for operate button only
-                    	tObserveMode.setChecked(true);
-			        	tObserveMode.setClickable(false);
-                    	tOperateMode.setChecked(false);
-			        	tOperateMode.setClickable(true);
-                    } else {
-	                	if(tService.eventUserStartControl())
-	                	{
-		                	// Operate mode is activated deactivate observe button.
-		                    // Click will be enabled for starting observe mode
-				        	tObserveMode.setChecked(false);
-				        	tObserveMode.setClickable(true);
-				        	tOperateMode.setClickable(false);
-	                	}
-                    }
-		        }
+            	
 		    }
 		});
     	tOperateMode.setVisibility(View.GONE);
