@@ -122,7 +122,6 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 	protected void onDestroy() {
 		super.onDestroy();
 		if(rcService!=null){
-			rcService.Disconnect();
 			rcService.tProtocolInterface.cancelOldCommandJob();
 		}
 		tDesktopViewManager.release();

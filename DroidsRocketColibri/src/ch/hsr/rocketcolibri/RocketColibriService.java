@@ -134,17 +134,6 @@ public class RocketColibriService extends Service  {
 	public List<WidgetEntry> getWidgetEntries(){
 		return tWidgetDirectory;
 	}
-	
-	public void Connect()
-	{
-		if(null != tProtocol)
-			tProtocol.Connect(this);
-	}
-	public void Disconnect()
-	{
-		if(null != tProtocol)
-			tProtocol.Disconnect(this);
-	}
 	/**
 	 * physical connection established (e.g. Wifi connected)
 	 */
@@ -195,7 +184,6 @@ public class RocketColibriService extends Service  {
 		if(null != tProtocol)
 		{
 			tProtocol.removeInterface();
-			tProtocol.Disconnect(this);
 		}
 	    Class<?> c = Class.forName("ch.hsr.rocketcolibri.protocol."+ protocolSelectorObject.getProtocolName());
 	    Constructor<?> cons = c.getConstructor(Context.class, RCProtocolInterface.class);

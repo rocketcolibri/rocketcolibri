@@ -23,15 +23,6 @@ public class RCProtocol{
 	public void removeInterface() {
 		this.tProtcolInterface = null;
 	}
-	
-	public void Connect(RocketColibriService contex)
-	{
-		
-	}
-	public void Disconnect(RocketColibriService contex)
-	{
-		
-	}
 	public void eventConnectionEstablished() {
 	}
 	
