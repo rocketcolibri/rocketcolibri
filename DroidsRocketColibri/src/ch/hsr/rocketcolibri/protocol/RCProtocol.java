@@ -1,9 +1,6 @@
 package ch.hsr.rocketcolibri.protocol;
 
-import ch.hsr.rocketcolibri.RocketColibriService;
-import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.e;
 import android.content.Context;
-
 
 public class RCProtocol{
 	public RCProtocolInterface tProtcolInterface;

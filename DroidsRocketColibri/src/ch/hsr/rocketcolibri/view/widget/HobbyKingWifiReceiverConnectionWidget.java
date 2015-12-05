@@ -96,7 +96,7 @@ public class HobbyKingWifiReceiverConnectionWidget extends View implements
 		switch(state)
 		{
 		case DISC:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_disconneted);	
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.hobbyking);	
 			break;
 		case CONN_CONTROL:
 			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_control);
@@ -105,7 +105,7 @@ public class HobbyKingWifiReceiverConnectionWidget extends View implements
 			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_control);
 			break;
 		case CONN_OBSERVE:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_control);
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_connected_observe);
 			break;
 		default:
 			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.hobbyking);

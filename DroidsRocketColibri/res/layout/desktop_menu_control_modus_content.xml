@@ -30,17 +30,7 @@
                 android:textOn="Wifi On" >
             </ToggleButton>
 
-            <ToggleButton
-                android:id="@+id/menu_action_observe_mode"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@null"
-                android:button="@drawable/selector_main_menu_observe_mode"
-                android:checked="false"
-                android:contentDescription="@string/menu_action_observe_mode"
-                android:textOff="Observe"
-                android:textOn="Observe" >
-            </ToggleButton>
+           
 
             <ToggleButton
                 android:id="@+id/menu_action_operate_mode"

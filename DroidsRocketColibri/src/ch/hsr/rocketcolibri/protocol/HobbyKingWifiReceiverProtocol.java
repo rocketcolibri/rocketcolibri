@@ -16,7 +16,7 @@ import ch.hsr.rocketcolibri.ui_data.input.UiInputSourceChannel;
 
 /**
  * This is the implementation of the HobbyKing Wifi Receiver protocol.
- * 
+ *  
  * @author lorenz
  *
  */
@@ -37,10 +37,13 @@ public class HobbyKingWifiReceiverProtocol extends RCProtocol
 			// create socket in its own thread (not main thread)
 			new Thread(new Runnable(){
 				public void run()
-				{InitSocket(); }
+				{
+					InitSocket();
+					startSendingChannelData();
+				}
 			}).start(); 
 			Log.d(TAG, "execute action startSendChannelMessage");
-			startSendingChannelData();
+			
 		}
 	};
 	
@@ -98,6 +101,7 @@ public class HobbyKingWifiReceiverProtocol extends RCProtocol
 		try 
 		{
 		    tClient = new Socket("10.10.100.254", 8899);
+		    tClient.setSoTimeout(1000);
 		    tDataOut = new DataOutputStream(tClient.getOutputStream());
 		    Log.d(TAG, "open client");
 		} catch (IOException e1) 
@@ -187,18 +191,21 @@ public class HobbyKingWifiReceiverProtocol extends RCProtocol
 					   c.getChannelAssignment() > 0 && 
 					   c.getChannelValue() >= 0 &&
 					   c.getChannelValue() <= 1000) {
-					    bbuf[4+c.getChannelAssignment()-1] =((byte)(Math.min(255,c.getChannelValue()/4)));
+					    bbuf[4+c.getChannelAssignment()-1] =((byte)(Math.min(255,c.getChannelValue()/10)));
 					}
 				}
 				bbuf[8]=0; // position=8
 				bbuf[9]=0; // position=9
-				byte sum=0;
+				int sum=0;
 				for(int i=0; i<10; i++)
 					sum += bbuf[i]; 
 				bbuf[10]=(byte)sum; // position=10
 				try {
 					tDataOut.write(bbuf, 0, 11);
-					Log.d(TAG, "write msg:"+bbuf[0]+":"+bbuf[1]+":"+bbuf[2]+":"+bbuf[3]+":"+bbuf[4]+":"+bbuf[5]+":"+bbuf[6]+":"+bbuf[7]+":"+bbuf[8]+":"+bbuf[9]+":"+bbuf[10] );
+//					Log.d(TAG, "write msg:"+(int)(bbuf[0]&0xFF)+":"+(int)(bbuf[1]&0xFF)+":"+(int)(bbuf[2]&0xFF)+
+//							            ":"+(int)(bbuf[3]&0xFF)+":"+(int)(bbuf[4]&0xFF)+":"+(int)(bbuf[5]&0xFF)+
+//							            ":"+(int)(bbuf[6]&0xFF)+":"+(int)(bbuf[7]&0xFF)+":"+(int)(bbuf[8]&0xFF)+
+//							            ":"+(int)(bbuf[9]&0xFF)+":"+(int)(bbuf[10]&0xFF));
 				} catch (IOException e) {
 					Log.d(TAG, "error wirting to socket");
 					e.printStackTrace();
@@ -207,7 +214,7 @@ public class HobbyKingWifiReceiverProtocol extends RCProtocol
 		};
 		if(null != this.executorFuture)
 			this.executorFuture.cancel(true);
-		this.executorFuture = scheduler.scheduleAtFixedRate(every20ms, 0, 100, TimeUnit.MILLISECONDS);
+		this.executorFuture = scheduler.scheduleAtFixedRate(every20ms, 0, 20, TimeUnit.MILLISECONDS);
 	}
 	
 	/**

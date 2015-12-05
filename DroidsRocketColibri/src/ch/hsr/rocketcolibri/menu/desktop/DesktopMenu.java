@@ -32,13 +32,12 @@ public class DesktopMenu {
 	private Context tContext;
 	private DesktopViewManager tDesktopViewManager;
 	private RocketColibriService tService;
-	private int[] tServiceDependentItemIds = {R.id.menu_action_main_settings,R.id.menu_action_main_wifi, R.id.menu_action_observe_mode, R.id.menu_action_operate_mode, R.id.shareModelsBtn};
+	private int[] tServiceDependentItemIds = {R.id.menu_action_main_settings,R.id.menu_action_main_wifi, R.id.menu_action_operate_mode, R.id.shareModelsBtn};
 	private View[] tServiceDependentItems;
 	private ControlModusContent tControlModusContent;
 	private CustomizeModusContent tCustomizeModusContent;
 	private Switch tModeSwitcher;
 	private ToggleButton tWifi;
-	private ToggleButton tObserveMode;
 	private ToggleButton tOperateMode;
 	private TextView tDesktopMenuBottomTv;
 	private boolean initOnce = true;
@@ -133,29 +132,19 @@ public class DesktopMenu {
 		tWifi.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
 		    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
 		    	if (isChecked)
-		    		tService.eventUserDisconnectLayer1();
+		    		tService.eventUserConnectLayer1();	 
 		    	else
-		    		tService.eventUserConnectLayer1();	    		
+		    		tService.eventUserDisconnectLayer1();
+		    		   		
 		    }
 		});
-		
-		tObserveMode = (ToggleButton)findViewById(R.id.menu_action_observe_mode);
-		tObserveMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-            	tService.eventUserInput();
-		    }
-		});
-    	tObserveMode.setClickable(true);
-		
 
 		tOperateMode = (ToggleButton)findViewById(R.id.menu_action_operate_mode);
 		tOperateMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-            	
+            	tService.eventUserInput();
 		    }
 		});
-    	tOperateMode.setVisibility(View.GONE);
-		tOperateMode.setClickable(false);
 		tOperateMode.setChecked(false);
 		
 		tDesktopMenuBottomTv = (TextView)findViewById(R.id.desktopMenuBottomTv);
