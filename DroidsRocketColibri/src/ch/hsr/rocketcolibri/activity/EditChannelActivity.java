@@ -19,7 +19,6 @@ import android.widget.GridLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
-import ch.hsr.rocketcolibri.DataType;
 import ch.hsr.rocketcolibri.R;
 import ch.hsr.rocketcolibri.RCConstants;
 import ch.hsr.rocketcolibri.util.CheckIntegerRange;

@@ -27,8 +27,6 @@
 package ch.hsr.rocketcolibri.protocol.bluetooth;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Vector;
@@ -38,12 +36,7 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
-import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 
 /* TODO */
@@ -75,12 +68,8 @@ public class BtSerial {
 
 	/* Buffer */
 	private int bufferlength = 128;
-	private int available = 0;
 	private byte[] buffer;
-	private byte[] rawbuffer;
-	private int bufferIndex;
-	private int bufferLast;
-
+	
 	Method btSerialEventMethod;
 
 	/* Debug variables */
@@ -92,7 +81,7 @@ public class BtSerial {
 
 	public BtSerial(Context ctx) {
 		this.ctx = ctx;
-		welcome();
+		
 
 		//Looper.prepare(); // this line is necessary to get BtSerial to
 							// initialize on my Nook Color running Cyanogenmod,
@@ -413,16 +402,7 @@ public class BtSerial {
 				}
 			}
 		}
-
-		public void cancel() {
-			try {
-				mServerSocket.close();
-			} catch (IOException e) {
-				Log.e(TAG, "Socket close() of server failed", e);
-			}
-		}
 	}
-
 	/**
 	 * Returns the available number of bytes in the buffer.
 	 * 
@@ -430,22 +410,6 @@ public class BtSerial {
 	 */
 	public int available() {
 		return mConnectedThread.available();
-	}
-
-	/**
-	 * Displays the Library welcome message
-	 */
-	private void welcome() {
-		Log.i(TAG, "##library.name## " + VERSION + " by ##author##");
-	}
-
-	/**
-	 * return the version of the library.
-	 * 
-	 * @return String
-	 */
-	public static String version() {
-		return VERSION;
 	}
 
 	/**
@@ -651,14 +615,5 @@ public class BtSerial {
 				// return 1;
 			}
 		}
-	}
-
-	/**
-	 * Kills the main thread. Shouldn't stop when the connection disconnects.
-	 * 
-	 * @return
-	 */
-	public void stop() {
-
 	}
 }

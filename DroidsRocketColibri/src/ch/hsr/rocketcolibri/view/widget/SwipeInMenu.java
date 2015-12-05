@@ -8,14 +8,12 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Message;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.*;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.animation.Animation;
@@ -108,7 +106,7 @@ public class SwipeInMenu extends ViewGroup {
 
 	private final Rect tHeadDragArea = new Rect();
 	private final Rect tHeadRegion = new Rect();
-	private final Rect tContentDragArea = new Rect();
+	
 	private Rect closedRect = new Rect();
 	private boolean mTracking;
 	private boolean mLocked;
@@ -470,17 +468,6 @@ public class SwipeInMenu extends ViewGroup {
 	
 	private int getSide () {
 		return tVertical ? tHead.getTop() : tHead.getLeft();
-	}
-
-	private int getOppositeSide () {
-		int pt=0;
-		switch (tOrientation) {
-			case TOP:    pt = tHead.getBottom(); break;
-			case LEFT:   pt = tHead.getRight(); break;
-			case BOTTOM: pt = tHead.getTop(); break;
-			case RIGHT:  pt = tHead.getLeft(); break;
-		}
-		return pt;
 	}
 
 	@Override
@@ -1408,9 +1395,5 @@ public class SwipeInMenu extends ViewGroup {
 			}
 			throw new IllegalArgumentException("There is no 'Orientation' enum with this value");
 		}
-	}
-	
-	private int pixelToDp(int dp){
-		return Math.round(dp * (tDensityScale / DisplayMetrics.DENSITY_DEFAULT));
 	}
 }
