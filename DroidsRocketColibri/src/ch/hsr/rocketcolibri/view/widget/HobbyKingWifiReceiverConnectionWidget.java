@@ -64,7 +64,7 @@ public class HobbyKingWifiReceiverConnectionWidget extends View implements
 	}
 	private void init(Context context, AttributeSet attrs) {
 		connectionIconRect = new RectF(0.0f, 0.0f, 1.0f, 1.0f);
-		connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.hobbyking);
+		connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_protocol_hobbyking_wifi);
 		BitmapShader paperShader = new BitmapShader(connectionIconBitmap, Shader.TileMode.MIRROR, Shader.TileMode.MIRROR);
 		Matrix paperMatrix = new Matrix();
 		paperMatrix.setScale(1.0f / connectionIconBitmap.getWidth(), 1.0f / connectionIconBitmap.getHeight());
@@ -95,7 +95,7 @@ public class HobbyKingWifiReceiverConnectionWidget extends View implements
 		switch(state)
 		{
 		case DISC:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.hobbyking);	
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_protocol_hobbyking_wifi);	
 			break;
 		case CONN_CONTROL:
 			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_control);
@@ -107,7 +107,7 @@ public class HobbyKingWifiReceiverConnectionWidget extends View implements
 			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_connected_observe);
 			break;
 		default:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.hobbyking);
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_protocol_hobbyking_wifi);
 			break;
 		}
 		BitmapShader paperShader = new BitmapShader(connectionIconBitmap, Shader.TileMode.MIRROR, Shader.TileMode.MIRROR);

@@ -269,7 +269,7 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 		handleStick.setStrokeWidth((float) (handleRadius * 0.75));
 		handleInnerBoundaries = handleRadius;
 		movementRadius = Math.min(cX, cY) - handleInnerBoundaries;
-		
+
 		tChannelV.setWidgetRange(movementRadius, -movementRadius);
 		tChannelH.setWidgetRange(-movementRadius, movementRadius);
 		touchX = tChannelH.setWidgetToDefault();

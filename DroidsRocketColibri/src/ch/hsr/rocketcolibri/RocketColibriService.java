@@ -76,14 +76,14 @@ public class RocketColibriService extends Service  {
 		
 		// list all available Widgets here: 
 		this.tWidgetDirectory.add(new WidgetEntry("Analog Stick", AnalogStickWidget.class.getName(), AnalogStickWidget.getDefaultViewElementConfig()));
-		this.tWidgetDirectory.add(new WidgetEntry("Bluetooth Connection", BluetoothConnectionStatusWidget.class.getName(), BluetoothConnectionStatusWidget.getDefaultViewElementConfig()));
-		this.tWidgetDirectory.add(new WidgetEntry("Wifi Connection", ConnectionStatusWidget.class.getName(), ConnectionStatusWidget.getDefaultViewElementConfig()));
-		this.tWidgetDirectory.add(new WidgetEntry("HobbyKing Wifi Receiver", HobbyKingWifiReceiverConnectionWidget.class.getName(), HobbyKingWifiReceiverConnectionWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("User Info", ConnectedUserInfoWidget.class.getName(), ConnectedUserInfoWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Video Stream", VideoStreamWidget.class.getName(), VideoStreamWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Switch", SwitchWidget.class.getName(), SwitchWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Rotary knob", RotaryKnobWidget.class.getName(), RotaryKnobWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("Gravity", MotionControlWidget.class.getName(), MotionControlWidget.getDefaultViewElementConfig()));
+		this.tWidgetDirectory.add(new WidgetEntry("RocketColibri Wifi", ConnectionStatusWidget.class.getName(), ConnectionStatusWidget.getDefaultViewElementConfig()));
+		this.tWidgetDirectory.add(new WidgetEntry("RocketColibri Bluetooth", BluetoothConnectionStatusWidget.class.getName(), BluetoothConnectionStatusWidget.getDefaultViewElementConfig()));
+		this.tWidgetDirectory.add(new WidgetEntry("HobbyKing Wifi Receiver", HobbyKingWifiReceiverConnectionWidget.class.getName(), HobbyKingWifiReceiverConnectionWidget.getDefaultViewElementConfig()));
 		
 		// create database instance
 		tRocketColibriDB = new RocketColibriDB(this);

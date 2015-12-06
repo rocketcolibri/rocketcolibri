@@ -68,7 +68,7 @@ public class ConnectionStatusWidget extends View implements ICustomizableView, I
 	
 	private void init(Context context, AttributeSet attrs) {
 		connectionIconRect = new RectF(0.0f, 0.0f, 1.0f, 1.0f);
-		connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_disconneted);
+		connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.connection_status_protocol_rocketcolibri_wifi);
 		BitmapShader paperShader = new BitmapShader(connectionIconBitmap, Shader.TileMode.MIRROR, Shader.TileMode.MIRROR);
 		Matrix paperMatrix = new Matrix();
 		paperMatrix.setScale(1.0f / connectionIconBitmap.getWidth(), 1.0f / connectionIconBitmap.getHeight());
