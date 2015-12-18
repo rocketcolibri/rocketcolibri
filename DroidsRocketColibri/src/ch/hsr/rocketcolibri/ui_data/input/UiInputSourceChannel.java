@@ -20,6 +20,7 @@ public class UiInputSourceChannel extends UiInputData
 	public static final int MIN_CHANNEL_VALUE = 1;
 	public static final int MAX_CHANNEL_VALUE = 1000;
 	
+	IUiInputDataObserver tObserver;
 	
 	/* attributes according to the requirements */
 	int assignment;
@@ -155,8 +156,9 @@ public class UiInputSourceChannel extends UiInputData
 	 * this function is called when an attribute has been changed
 	 */
 	private void updateChannelValue() {
+		int channel = 0;
 		if(assignment != CHANNEL_UNASSIGNED) {
-			int channel = 0;
+			
 			if(tWidgetMinPosition < tWidgetMaxPosition)
 			{
 				// adjust to range
@@ -199,11 +201,19 @@ public class UiInputSourceChannel extends UiInputData
 			if(inverted) {
 				channel  = MAX_CHANNEL_VALUE-channel; 
 			}
-			// adjust range
-			
-			currentChannelValue = channel;
+
 		}
-		else
-			currentChannelValue = 0;
+
+		if (currentChannelValue != channel)
+		{
+			currentChannelValue = channel;
+			if (null != tObserver)
+				tObserver.onNotifyUiInputSink(this);
+		}
+	}
+	
+	public void registerChannelObserver(IUiInputDataObserver observer)
+	{
+		tObserver = observer;
 	}
 }
