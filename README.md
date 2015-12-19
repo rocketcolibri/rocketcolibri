@@ -1,29 +1,9 @@
-# README #
+# RocketColibri remote control system #
 
-This README would normally document whatever steps are necessary to get your application up and running.
+The RocketColibri application allows you to control a RC model with standard components like ESC and servos from your Android phone.
 
-### What is this repository for? ###
+The RocketColibri supports 3 protocol:
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
-
-### How do I get set up? ###
-
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
-
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
+1. [Wifi ServoController](https://bitbucket.org/lschelling/rocketcolibri_wifi_servocontroller), communicats over UDP (over Wifi connection). Runs on Linux embedded systems such as the Raspberry Pi, Linino or any embedded linux board with PWM outputs.
+2. [Bluetooth ServoController](https://bitbucket.org/lschelling/rocketcolibri_bluetooth_servocontroller), communicates over bluetooth serial. Runs on any Arduino board with a serial Bluetooth module. PPM and PWM versions available.
+3. [HobbyKing Wifi Receiver](http://www.hobbyking.com/hobbyking/store/__21430__Hobbyking_IOS_Android_4CH_WiFi_Receiver.html), no source here because the proprietary protocol is already implemented on the receiver
