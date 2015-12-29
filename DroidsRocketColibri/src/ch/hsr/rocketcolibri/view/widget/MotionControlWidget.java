@@ -30,7 +30,6 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
 
@@ -68,25 +67,6 @@ public class MotionControlWidget extends View implements ICustomizableView, IUiI
 	private int movementRadius;
 	private int handleInnerBoundaries;
 
-	// # of pixels movement required between reporting to the listener
-	private float moveResolution;
-
-	// Max range of movement in user coordinate system
-	public final static int CONSTRAIN_BOX = 0;
-	public final static int CONSTRAIN_CIRCLE = 1;
-	private int movementConstraint;
-
-	public final static int COORDINATE_CARTESIAN = 0; // Regular cartesian
-														// coordinates
-	public final static int COORDINATE_DIFFERENTIAL = 1; // Uses polar rotation
-															// of 45 degrees to
-															// calc differential
-															// drive paramaters
-	private int userCoordinateSystem;
-
-	// Records touch pressure for click handling
-	private float clickThreshold;
-
 	// Last touch point in view coordinates
 	private float touchX, touchY;
 
@@ -97,10 +77,7 @@ public class MotionControlWidget extends View implements ICustomizableView, IUiI
 	private int cX, cY;
 
 	// Size of the view in view coordinates
-	private int dimX, dimY;
-
-	// User coordinates of last touch point
-//	private float userX, userY;
+	private int dimension;
 
 	float sensorX;
 	float sensorY;
@@ -168,10 +145,6 @@ public class MotionControlWidget extends View implements ICustomizableView, IUiI
 		
 		innerPadding = 0;
 
-		setMoveResolution(1.0f);
-		setClickThreshold(0.4f);
-		setUserCoordinateSystem(COORDINATE_CARTESIAN);
-		setMovementConstraint(CONSTRAIN_BOX);
 		initDefaultProtocolConfig();
 		tSensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
 		tSensor = tSensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY);
@@ -210,56 +183,6 @@ public class MotionControlWidget extends View implements ICustomizableView, IUiI
 	    return (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics);
 	}
 
-	public void setUserCoordinateSystem(int userCoordinateSystem) {
-		if (userCoordinateSystem < COORDINATE_CARTESIAN
-				|| movementConstraint > COORDINATE_DIFFERENTIAL)
-			Log.e(MotionControlWidget.class.getSimpleName(), "invalid value for userCoordinateSystem");
-		else
-			this.userCoordinateSystem = userCoordinateSystem;
-	}
-
-	public int getUserCoordinateSystem() {
-		return userCoordinateSystem;
-	}
-
-	public void setMovementConstraint(int movementConstraint) {
-		if (movementConstraint < CONSTRAIN_BOX
-				|| movementConstraint > CONSTRAIN_CIRCLE)
-			Log.e(MotionControlWidget.class.getSimpleName(), "invalid value for movementConstraint");
-		else
-			this.movementConstraint = movementConstraint;
-	}
-
-	public int getMovementConstraint() {
-		return movementConstraint;
-	}
-
-	/**
-	 * Set the pressure sensitivity for registering a click
-	 * 
-	 * @param clickThreshold
-	 *            threshold 0...1.0f inclusive. 0 will cause clicks to never be
-	 *            reported, 1.0 is a very hard click
-	 */
-	public void setClickThreshold(float clickThreshold) {
-		if (clickThreshold < 0 || clickThreshold > 1.0f)
-			Log.e(MotionControlWidget.class.getSimpleName(), "clickThreshold must range from 0...1.0f inclusive");
-		else
-			this.clickThreshold = clickThreshold;
-	}
-
-	public float getClickThreshold() {
-		return clickThreshold;
-	}
-
-	public void setMoveResolution(float moveResolution) {
-		this.moveResolution = moveResolution;
-	}
-
-	public float getMoveResolution() {
-		return moveResolution;
-	}
-
 	@Override
 	protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
 		// Here we make sure that we have a perfect circle
@@ -277,13 +200,12 @@ public class MotionControlWidget extends View implements ICustomizableView, IUiI
 
 	private void calculateDimensions() {
 		int d = Math.min(getLayoutParams().width, getLayoutParams().height);
-		dimX = d;
-		dimY = d;
-
+		dimension = d;
+		
 		cX = d / 2;
 		cY = d / 2;
 
-		bgRadius = dimX / 2-innerPadding;
+		bgRadius = dimension / 2-innerPadding;
 		stickRadius = (int) (bgRadius-bgRadius*0.1);
 		handleRadius = (int) (d * 0.15);
 		handleStick.setStrokeWidth((float) (handleRadius * 0.75));
@@ -325,20 +247,10 @@ public class MotionControlWidget extends View implements ICustomizableView, IUiI
 		canvas.drawCircle(handleX, handleY, handleRadius, handlePaint);
 
 		String dbgString;
-//		dbgString = String.format(Locale.getDefault(), "Sensor(%.2f:%.2f:%.2f]", sensorX,sensorY,sensorZ);
-//		dbgLine.setColor(Color.GREEN);
-//		canvas.drawText(dbgString,0,40, dbgLine);
 		if (tDebug) {
 			canvas.drawCircle(cX, cY, bgRadius, dbgPaint1);
-
 			canvas.drawCircle(handleX, handleY, 3, dbgPaint1);
-
-			if (movementConstraint == CONSTRAIN_CIRCLE) {
-				canvas.drawCircle(cX, cY, this.movementRadius, dbgPaint1);
-			} else {
-				canvas.drawRect(cX - movementRadius, cY - movementRadius, cX
-						+ movementRadius, cY + movementRadius, dbgPaint1);
-			}
+			canvas.drawRect(cX - movementRadius, cY - movementRadius, cX + movementRadius, cY + movementRadius, dbgPaint1);
 
 			// Origin to touch point
 			canvas.drawLine(cX, cY, handleX, handleY, dbgLine);

@@ -25,11 +25,10 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.os.Vibrator;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.util.TypedValue;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -46,6 +45,8 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 	private Paint widgetCoordinates;
 	private Paint handlePaint;
 	private RectF stickBackgroundRect;
+	private Vibrator vibrator;
+	private boolean vibratorIsActive = false;
 	private int innerPadding;
 	private int bgRadius;
 	private int stickRadius;
@@ -53,54 +54,15 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 	private int movementRadius;
 	private int handleInnerBoundaries;
 
-	private AnalogStickMovedListener moveListener;
-	private AnalogStickClickedListener clickListener;
-
-	// # of pixels movement required between reporting to the listener
-	private float moveResolution;
-
-	// Max range of movement in user coordinate system
-	public final static int CONSTRAIN_BOX = 0;
-	public final static int CONSTRAIN_CIRCLE = 1;
-	private int movementConstraint;
-
-	public final static int COORDINATE_CARTESIAN = 0; // Regular cartesian
-														// coordinates
-	public final static int COORDINATE_DIFFERENTIAL = 1; // Uses polar rotation
-															// of 45 degrees to
-															// calc differential
-															// drive paramaters
-	private int userCoordinateSystem;
-
-	// Records touch pressure for click handling
-	private float touchPressure;
-	private boolean clicked;
-	private float clickThreshold;
-
 	// Last touch point in view coordinates
 	private int pointerId = INVALID_POINTER_ID;
 	private float touchX, touchY;
-
-	// Last reported position in view coordinates (allows different reporting
-	// sensitivities)
-	private float reportX, reportY;
-
 	// Handle center in view coordinates
 	private float handleX, handleY;
-
 	// Center of the view in view coordinates
 	private int cX, cY;
-
 	// Size of the view in view coordinates
-	private int dimX, dimY;
-
-	// User coordinates of last touch point
-//	private float userX, userY;
-
-	// Offset co-ordinates (used when touch events are received from parent's
-	// coordinate origin)
-	private int offsetX;
-	private int offsetY;
+	private int dimension;
 	
 	private UiInputSourceChannel tChannelV = new UiInputSourceChannel();
 	private UiInputSourceChannel tChannelH = new UiInputSourceChannel();
@@ -109,8 +71,9 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 	protected OnTouchListener tCustomizeModusListener;
 	private ControlModeListener tInternalControlListener = new ControlModeListener();
 	private ModusChangeListener tModusChangeListener = new ModusChangeListener() {
-		public void customizeModeDeactivated() {}
-		public void customizeModeActivated() {}};
+
+	public void customizeModeDeactivated() {}
+	public void customizeModeActivated() {}};
 
 	public AnalogStickWidget(Context context, ViewElementConfig viewElementConfig) {
 		this(context, new RCWidgetConfig(viewElementConfig));
@@ -121,20 +84,20 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 		tWidgetConfig = rcWidgetConfig;
 		setLayoutParams(rcWidgetConfig.viewElementConfig.getLayoutParams());
 		setAlpha(tWidgetConfig.viewElementConfig.getAlpha());
-		initJoystickView();
+		initJoystickView(context);
 	}
 
 	public AnalogStickWidget(Context context, AttributeSet attrs) {
 		super(context, attrs);
-		initJoystickView();
+		initJoystickView(context);
 	}
 
 	public AnalogStickWidget(Context context, AttributeSet attrs, int defStyle) {
 		super(context, attrs, defStyle);
-		initJoystickView();
+		initJoystickView(context);
 	}
 
-	private void initJoystickView() {
+	private void initJoystickView(Context context) {
 		setFocusable(true);
 		dbgPaint1 = new Paint(Paint.ANTI_ALIAS_FLAG);
 		dbgPaint1.setColor(Color.RED);
@@ -169,75 +132,14 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 		stickBackgroundRect = new RectF();
 		innerPadding = 0;
 
-		setMoveResolution(1.0f);
-		setClickThreshold(0.4f);
-		setUserCoordinateSystem(COORDINATE_CARTESIAN);
-		setMovementConstraint(CONSTRAIN_BOX);
+		vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
 		initDefaultProtocolConfig();
 		initListener();
 	}
 	
-	int getPixels(float size) {
+	private int getPixels(float size) {
 	    DisplayMetrics metrics = Resources.getSystem().getDisplayMetrics();
 	    return (int)TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics);
-	}
-
-	public void setUserCoordinateSystem(int userCoordinateSystem) {
-		if (userCoordinateSystem < COORDINATE_CARTESIAN
-				|| movementConstraint > COORDINATE_DIFFERENTIAL)
-			Log.e(AnalogStickWidget.class.getSimpleName(), "invalid value for userCoordinateSystem");
-		else
-			this.userCoordinateSystem = userCoordinateSystem;
-	}
-
-	public int getUserCoordinateSystem() {
-		return userCoordinateSystem;
-	}
-
-	public void setMovementConstraint(int movementConstraint) {
-		if (movementConstraint < CONSTRAIN_BOX
-				|| movementConstraint > CONSTRAIN_CIRCLE)
-			Log.e(AnalogStickWidget.class.getSimpleName(), "invalid value for movementConstraint");
-		else
-			this.movementConstraint = movementConstraint;
-	}
-
-	public int getMovementConstraint() {
-		return movementConstraint;
-	}
-
-	/**
-	 * Set the pressure sensitivity for registering a click
-	 * 
-	 * @param clickThreshold
-	 *            threshold 0...1.0f inclusive. 0 will cause clicks to never be
-	 *            reported, 1.0 is a very hard click
-	 */
-	public void setClickThreshold(float clickThreshold) {
-		if (clickThreshold < 0 || clickThreshold > 1.0f)
-			Log.e(AnalogStickWidget.class.getSimpleName(), "clickThreshold must range from 0...1.0f inclusive");
-		else
-			this.clickThreshold = clickThreshold;
-	}
-
-	public float getClickThreshold() {
-		return clickThreshold;
-	}
-
-	public void setMoveResolution(float moveResolution) {
-		this.moveResolution = moveResolution;
-	}
-
-	public float getMoveResolution() {
-		return moveResolution;
-	}
-
-	public void setOnJostickMovedListener(AnalogStickMovedListener listener) {
-		this.moveListener = listener;
-	}
-
-	public void setOnJostickClickedListener(AnalogStickClickedListener listener) {
-		this.clickListener = listener;
 	}
 
 	@Override
@@ -258,12 +160,11 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 
 	private void calculateDimensions() {
 		int d = Math.min(getLayoutParams().width, getLayoutParams().height);
-		dimX = d;
-		dimY = d;
-
+		dimension = d;
+		
 		cX = d / 2;
 		cY = d / 2;
-		bgRadius = dimX / 2-innerPadding;
+		bgRadius = dimension / 2-innerPadding;
 		stickRadius = (int) (bgRadius-bgRadius*0.1);
 		handleRadius = (int) (d * 0.13);
 		handleStick.setStrokeWidth((float) (handleRadius * 0.75));
@@ -295,13 +196,11 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 	@Override
 	protected void onDraw(Canvas canvas) {
 		canvas.save();
-	
 		drawBackground(canvas);
 		drawCoordinates(canvas);
 		drawHandle(canvas);
 		if (tDebug)
 			drawDebugInfo(canvas);
-		
 		canvas.restore();
 		if (tCustomizeModusActive) 
 			DrawingTools.drawCustomizableForground(this, canvas);
@@ -310,12 +209,7 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 	private void drawDebugInfo(Canvas canvas) {
 
 		canvas.drawCircle(handleX, handleY, 3, dbgPaint1);
-		if (movementConstraint == CONSTRAIN_CIRCLE) {
-			canvas.drawCircle(cX, cY, this.movementRadius, dbgPaint1);
-		} else {
-			canvas.drawRect(cX - movementRadius, cY - movementRadius, cX
-					+ movementRadius, cY + movementRadius, dbgPaint1);
-		}
+		canvas.drawRect(cX - movementRadius, cY - movementRadius, cX + movementRadius, cY + movementRadius, dbgPaint1);
 		// Origin to touch point
 		canvas.drawLine(cX, cY, handleX, handleY, dbgLine);
 
@@ -417,33 +311,16 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 		{
 			canvas.drawLine(cX - stickRadius, cY, cX + stickRadius, cY, widgetCoordinates);
 			for(int i=cX-stickRadius; i<cX+stickRadius; i+=stickRadius/4)
-				canvas.drawLine(i, cY-10, i,cX+10, widgetCoordinates);
+				canvas.drawLine(i, cX-10, i,cX+10, widgetCoordinates);
 		}
 	}
 
 	// Constrain touch within a box
-	private void constrainBox() {
+	private boolean constrainBox() {
 		touchX = Math.max(Math.min(touchX, movementRadius), -movementRadius);
 		touchY = Math.max(Math.min(touchY, movementRadius), -movementRadius);
-	}
-
-	// Constrain touch within a circle
-	private void constrainCircle() {
-		float diffX = touchX;
-		float diffY = touchY;
-		double radial = Math.sqrt((diffX * diffX) + (diffY * diffY));
-		if (radial > movementRadius) {
-			touchX = (float) ((diffX / radial) * movementRadius);
-			touchY = (float) ((diffY / radial) * movementRadius);
-		}
-	}
-
-	public void setPointerId(int id) {
-		this.pointerId = id;
-	}
-
-	public int getPointerId() {
-		return pointerId;
+		return ((movementRadius==Math.abs(touchX)) || (movementRadius==Math.abs(touchY)));
+		
 	}
 
 	private class ControlModeListener implements OnTouchListener{
@@ -460,7 +337,7 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 				if (pointerId != INVALID_POINTER_ID) {
 					// Log.d(AnalogStickWidget.class.getSimpleName(), "ACTION_UP");
 					returnHandleToInitialPosition();
-					setPointerId(INVALID_POINTER_ID);
+					pointerId =INVALID_POINTER_ID;
 				}
 				break;
 			}
@@ -471,7 +348,7 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 					if (pId == pointerId) {
 						// Log.d(AnalogStickWidget.class.getSimpleName(), "ACTION_POINTER_UP: " + pointerId);
 						returnHandleToInitialPosition();
-						setPointerId(INVALID_POINTER_ID);
+						pointerId = INVALID_POINTER_ID;
 						return true;
 					}
 				}
@@ -480,8 +357,8 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 			case MotionEvent.ACTION_DOWN: {
 				if (pointerId == INVALID_POINTER_ID) {
 					int x = (int) ev.getX();
-					if (x >= offsetX && x < offsetX + dimX) {
-						setPointerId(ev.getPointerId(0));
+					if (x >= 0 && x <  dimension) {
+						pointerId = ev.getPointerId(0);
 						// Log.d(AnalogStickWidget.class.getSimpleName(), "ACTION_DOWN: " + getPointerId());
 						return true;
 					}
@@ -491,11 +368,11 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 			case MotionEvent.ACTION_POINTER_DOWN: {
 				if (pointerId == INVALID_POINTER_ID) {
 					final int pointerIndex = (action & MotionEvent.ACTION_POINTER_INDEX_MASK) >> MotionEvent.ACTION_POINTER_INDEX_SHIFT;
-					final int pointerId = ev.getPointerId(pointerIndex);
-					int x = (int) ev.getX(pointerId);
-					if (x >= offsetX && x < offsetX + dimX) {
-						// Log.d(TAG, "ACTION_POINTER_DOWN: " + pointerId);
-						setPointerId(pointerId);
+					final int pId = ev.getPointerId(pointerIndex);
+					int x = (int) ev.getX(pId);
+					if (x >= 0 && x < dimension) {
+						// Log.d(TAG, "ACTION_POINTER_DOWN: " + pId);
+						pointerId= pId;
 						return true;
 					}
 				}
@@ -509,69 +386,53 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 	private boolean processMoveEvent(MotionEvent ev) {
 		if (pointerId != INVALID_POINTER_ID) {
 			final int pointerIndex = ev.findPointerIndex(pointerId);
-
 			// Translate touch position to center of view
 			float x = ev.getX(pointerIndex);
-			touchX = x - cX - offsetX;
+			touchX = x - cX;
 			float y = ev.getY(pointerIndex);
-			touchY = y - cY - offsetY;
-
+			touchY = y - cY;
 			reportOnMoved();
 			invalidate();
-
-			touchPressure = ev.getPressure(pointerIndex);
-			reportOnPressure();
-
 			return true;
 		}
 		return false;
 	}
 
 	private void reportOnMoved() {
-		if (movementConstraint == CONSTRAIN_CIRCLE)
-			constrainCircle();
-		else
-			constrainBox();
+		updateVibrator(constrainBox());
+		calcUserCoordinates(); 
+	}
 
-		calcUserCoordinates();
-
-		if (moveListener != null) {
-			boolean rx = Math.abs(touchX - reportX) >= moveResolution;
-			boolean ry = Math.abs(touchY - reportY) >= moveResolution;
-			if (rx || ry) {
-				this.reportX = touchX;
-				this.reportY = touchY;
-				moveListener.OnMoved(touchX, touchY);
+	private void updateVibrator(boolean touchConstraint)
+	{
+		if(vibrator.hasVibrator())
+		{
+			if(touchConstraint)
+			{
+				if (!vibratorIsActive)
+				{
+					vibrator.vibrate(100);
+					vibratorIsActive=true;
+				}
+			}
+			else
+			{
+				if(vibratorIsActive)
+				{
+					vibratorIsActive=false;
+					vibrator.cancel();
+				}
 			}
 		}
 	}
-
+	
 	private void calcUserCoordinates() {
 		tChannelH.setWidgetPosition((int)touchX);
 		tChannelV.setWidgetPosition((int)touchY);
 	}
 
-	// Simple pressure click
-	private void reportOnPressure() {
-		// Log.d(TAG, String.format("touchPressure=%.2f", this.touchPressure));
-		if (clickListener != null) {
-			if (clicked && touchPressure < clickThreshold) {
-				clickListener.OnReleased();
-				this.clicked = false;
-				// Log.d(TAG, "reset click");
-				invalidate();
-			} else if (!clicked && touchPressure >= clickThreshold) {
-				clicked = true;
-				clickListener.OnClicked();
-				// Log.d(TAG, "click");
-				invalidate();
-				performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-			}
-		}
-	}
-
-	private void returnHandleToInitialPosition() {
-		
+	private void returnHandleToInitialPosition() 
+	{
 		final int numberOfFrames = 2;
 		int widgetDefX = tChannelH.setWidgetToDefault();
 		int widgetDefY = tChannelV.setWidgetToDefault();
@@ -581,36 +442,19 @@ public class AnalogStickWidget extends View implements ICustomizableView, IUiInp
 		final double intervalsY = tChannelV.getWidgetSticky() ? 0 :
 			(widgetDefY - touchY) / numberOfFrames;
 					
-		for (int i = 0; i < numberOfFrames; i++) {
-			final int j = i;
-			postDelayed(new Runnable() {public void run() {
-				touchX += intervalsX;
-				touchY += intervalsY;
-				reportOnMoved();
-				invalidate();
-				if (moveListener != null && j == numberOfFrames - 1) {
-					moveListener.OnReturnedToCenter();
+		for (int i = 0; i < numberOfFrames; i++) 
+		{
+			postDelayed(new Runnable() 
+			{
+				public void run() 
+				{
+					touchX += intervalsX;
+					touchY += intervalsY;
+					reportOnMoved();
+					invalidate();
 				}
-			}}, i * 40);
+			}, i * 40);
 		}
-
-		if (moveListener != null) {
-			moveListener.OnReleased();
-		}
-	
-	}
-
-	public void setTouchOffset(int x, int y) {
-		offsetX = x;
-		offsetY = y;
-	}
-
-	public interface AnalogStickMovedListener {
-		public void OnMoved(float pan, float tilt);
-
-		public void OnReleased();
-
-		public void OnReturnedToCenter();
 	}
 
 	public interface AnalogStickClickedListener {
