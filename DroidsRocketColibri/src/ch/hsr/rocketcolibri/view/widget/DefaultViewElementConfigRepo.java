@@ -91,6 +91,21 @@ public class DefaultViewElementConfigRepo {
 	    repo.put(HobbyKingWifiReceiverConnectionWidget.class, elementConfig);
 		//<<<<<<<<<<<<<<<<<<<<<<<<<<< HobbyKingWifiReceiverConnectionWidget <<<<<<<<<<
 
+	    //>>>>>>>>>>>>>>>>>>>>>>>>>>> SerialConnectionWidget >>>>>>>>>>
+		rc = new ResizeConfig();
+		rc.keepRatio = true;
+	    rc.maxHeight=120;
+	    rc.minHeight=50;
+	    rc.maxWidth=120;
+	    rc.minWidth=50;
+	    lp = new LayoutParams(80, 80 , 0, 0);
+	    elementConfig = new ViewElementConfig(SerialConnectionWidget.class.getName(), lp, rc);
+	    elementConfig.setAlpha(1);
+	    dpToPixel(density, elementConfig);
+	    repo.put(SerialConnectionWidget.class, elementConfig);
+		//<<<<<<<<<<<<<<<<<<<<<<<<<<< SerialConnectionWidget <<<<<<<<<<
+
+	    
 		//>>>>>>>>>>>>>>>>>>>>>>>>>>> ConnectionStatusWidget >>>>>>>>>>
 		rc = new ResizeConfig();
 		rc.keepRatio = true;
