@@ -125,30 +125,51 @@ public class RCProtocolSerial extends RCProtocol {
 	
 	void startSendingChannelData() {
 		cancelOldCommandJob();
-		final Runnable every20ms = new Runnable() 
+		final Runnable every11ms = new Runnable() 
 		{
 			public void run() 
 			{
+				// good page which descirbes the Spektrum DSM2/DSMX protocol
+				// https://pixhawk.org/_media/dev/dsm2_dsm_x_protocol.pdf
 				if (tUsbSerial.isConnected())
 				{
+				    
+					int[] channels = {0,0,0,0,0,0,0,0 }; 
 					for(UiInputSourceChannel c :tProtcolInterface.tChannelList) {
 						if(c.getChannelAssignment() <= 8 && 
 						   c.getChannelAssignment() > 0 && 
 						   c.getChannelValue() >= 0 &&
 						   c.getChannelValue() <= 1000) {
+							channels[c.getChannelAssignment()] += c.getChannelValue(); 
+							if(channels[c.getChannelAssignment()] > 1000) channels[c.getChannelAssignment()]=1000;
+							
 							// channel 1 is at position 0
 							// multiple widgets can be assigned to one channel (thats why there is a '+=' )
 							String cmd = c.getChannelAssignment() + "=" + c.getChannelValue() + "|";
 							Log.d("Bluetooth send:","channel:" + cmd);
-							tUsbSerial.write(cmd);
+
 						}
 					}
+					
+					
+					byte[] bbuf = { 0,0,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,
+							        (byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF };
+					// first 2 bytes are 0
+
+					for (int ch=0; ch <8; ch++)
+					{
+						channels[ch] = channels[ch] * 1024 / 1000; 	// scale range
+						bbuf[ch+2+1]=(byte)(ch<<3); 					// insert channel ID at bit pos 11-14
+						bbuf[ch+2+1] |= (byte)(channels[ch] >> 8);	// insert channel value at bit pos 0;
+						bbuf[ch+2] = (byte)(channels[ch] & 0xFF);
+					}
+					tUsbSerial.write(bbuf);
 				}
 			}
 		};
 		if(null != this.executorFuture)
 			this.executorFuture.cancel(true);
-		this.executorFuture = scheduler.scheduleAtFixedRate(every20ms, 0, 50, TimeUnit.MILLISECONDS);
+		this.executorFuture = scheduler.scheduleAtFixedRate(every11ms, 0, 11, TimeUnit.MILLISECONDS);
 	}
 	
 	/**
