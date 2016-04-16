@@ -8,8 +8,6 @@ import java.util.concurrent.TimeUnit;
 import jp.ksksue.driver.serial.FTDriver;
 import ch.hsr.rocketcolibri.fsm.Action;
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.s;
-import ch.hsr.rocketcolibri.protocol.bluetooth.BtSerial;
-import ch.hsr.rocketcolibri.ui_data.input.UiInputSourceChannel;
 import android.content.Context;
 import android.hardware.usb.UsbManager;
 import android.util.Log;
@@ -66,17 +64,17 @@ public class RCProtocolSerial extends RCProtocol {
 		this.tProtcolInterface.tProtcolConfig.setAuto(false);
 		tProtcolInterface.tConnState.setState(s.DISC);
 		tUsbSerial = new FTDriver((UsbManager)context.getSystemService(context.USB_SERVICE));
-		this.tFsm = new SimpleConnectionFsm(s.DISC);
+		this.tFsm = new SimpleConnectionFsm(SimpleConnectionFsm.s.DISC);
 		this.tProtcolInterface = protoIf;
 		this.tProtcolInterface.tProtcolConfig.setAuto(true);
 		tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.DISC);
 		// initialize the actions of the state machine
-		this.tFsm.getStateMachinePlan().entryAction(s.CONN_CONTROL, startSendingChannelData);
-		this.tFsm.getStateMachinePlan().entryAction(s.DISC, stopSendingChannelData);
-		this.tFsm.getStateMachinePlan().entryAction(s.CONN_OBSERVE, stopSendingChannelData);
-		this.tFsm.getStateMachinePlan().leaveAction(s.DISC, updateState); 
-		this.tFsm.getStateMachinePlan().leaveAction(s.CONN_OBSERVE, updateState); 
-		this.tFsm.getStateMachinePlan().leaveAction(s.CONN_CONTROL,  updateState);
+		this.tFsm.getStateMachinePlan().entryAction(SimpleConnectionFsm.s.CONN_CONTROL, startSendingChannelData);
+		this.tFsm.getStateMachinePlan().entryAction(SimpleConnectionFsm.s.DISC, stopSendingChannelData);
+		this.tFsm.getStateMachinePlan().entryAction(SimpleConnectionFsm.s.CONN_OBSERVE, stopSendingChannelData);
+		this.tFsm.getStateMachinePlan().leaveAction(SimpleConnectionFsm.s.DISC, updateState); 
+		this.tFsm.getStateMachinePlan().leaveAction(SimpleConnectionFsm.s.CONN_OBSERVE, updateState); 
+		this.tFsm.getStateMachinePlan().leaveAction(SimpleConnectionFsm.s.CONN_CONTROL,  updateState);
 	}
 	
 	@Override
@@ -119,6 +117,7 @@ public class RCProtocolSerial extends RCProtocol {
 	
 	public boolean eventUserInputConnectLayer1(Context context){	
 		tUsbSerial.begin(112500);
+		eventConnectionEstablished();
 		return tUsbSerial.isConnected();
 	}
 
@@ -127,49 +126,23 @@ public class RCProtocolSerial extends RCProtocol {
 		cancelOldCommandJob();
 		final Runnable every11ms = new Runnable() 
 		{
+			int dbgCnt;
 			public void run() 
 			{
-				// good page which descirbes the Spektrum DSM2/DSMX protocol
-				// https://pixhawk.org/_media/dev/dsm2_dsm_x_protocol.pdf
+				
+				ProtocolHelper protocol = new ProtocolHelper(tProtcolInterface.tChannelList);
 				if (tUsbSerial.isConnected())
 				{
-				    
-					int[] channels = {0,0,0,0,0,0,0,0 }; 
-					for(UiInputSourceChannel c :tProtcolInterface.tChannelList) {
-						if(c.getChannelAssignment() <= 8 && 
-						   c.getChannelAssignment() > 0 && 
-						   c.getChannelValue() >= 0 &&
-						   c.getChannelValue() <= 1000) {
-							channels[c.getChannelAssignment()] += c.getChannelValue(); 
-							if(channels[c.getChannelAssignment()] > 1000) channels[c.getChannelAssignment()]=1000;
-							
-							// channel 1 is at position 0
-							// multiple widgets can be assigned to one channel (thats why there is a '+=' )
-							String cmd = c.getChannelAssignment() + "=" + c.getChannelValue() + "|";
-							Log.d("Bluetooth send:","channel:" + cmd);
-
-						}
-					}
-					
-					
-					byte[] bbuf = { 0,0,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,
-							        (byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF,(byte)0xFF };
-					// first 2 bytes are 0
-
-					for (int ch=0; ch <8; ch++)
-					{
-						channels[ch] = channels[ch] * 1024 / 1000; 	// scale range
-						bbuf[ch+2+1]=(byte)(ch<<3); 					// insert channel ID at bit pos 11-14
-						bbuf[ch+2+1] |= (byte)(channels[ch] >> 8);	// insert channel value at bit pos 0;
-						bbuf[ch+2] = (byte)(channels[ch] & 0xFF);
-					}
-					tUsbSerial.write(bbuf);
+				    tUsbSerial.write(protocol.getSpektrumDSMData());
 				}
+				dbgCnt++;
+				if(0==(dbgCnt % 100))
+				Log.d(TAG, protocol.getHexStringFromBuffer(protocol.getSpektrumDSMData()));
 			}
 		};
 		if(null != this.executorFuture)
 			this.executorFuture.cancel(true);
-		this.executorFuture = scheduler.scheduleAtFixedRate(every11ms, 0, 11, TimeUnit.MILLISECONDS);
+		this.executorFuture = scheduler.scheduleAtFixedRate(every11ms, 0, 15, TimeUnit.MILLISECONDS);
 	}
 	
 	/**

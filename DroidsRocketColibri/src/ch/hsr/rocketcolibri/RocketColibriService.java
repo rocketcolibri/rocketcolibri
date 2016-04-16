@@ -85,7 +85,7 @@ public class RocketColibriService extends Service  {
 		this.tWidgetDirectory.add(new WidgetEntry("RocketColibri Wifi", ConnectionStatusWidget.class.getName(), ConnectionStatusWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("RocketColibri Bluetooth", BluetoothConnectionStatusWidget.class.getName(), BluetoothConnectionStatusWidget.getDefaultViewElementConfig()));
 		this.tWidgetDirectory.add(new WidgetEntry("HobbyKing Wifi Receiver", HobbyKingWifiReceiverConnectionWidget.class.getName(), HobbyKingWifiReceiverConnectionWidget.getDefaultViewElementConfig()));
-		this.tWidgetDirectory.add(new WidgetEntry("USB Serial (Spectrum)", SerialConnectionWidget.class.getName(), SerialConnectionWidget.getDefaultViewElementConfig()));
+		this.tWidgetDirectory.add(new WidgetEntry("USB Serial (Spektrum DSMX)", SerialConnectionWidget.class.getName(), SerialConnectionWidget.getDefaultViewElementConfig()));
 		
 		// create database instance
 		tRocketColibriDB = new RocketColibriDB(this);

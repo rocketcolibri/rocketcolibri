@@ -92,19 +92,19 @@ public class SerialConnectionWidget extends View implements
 		switch(state)
 		{
 		case DISC:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.bluetooth_connection_disconnected);	
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.usb_serial_connection_disconnected);	
 			break;
 		case CONN_CONTROL:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.bluetooth_connection_connected);
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.usb_serial_connection_connected);
 			break;
 		case CONN_LCK_OUT:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.bluetooth_connection_connected);
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.usb_serial_connection_connected);
 			break;
 		case CONN_OBSERVE:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.bluetooth_connection_connected);
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.usb_serial_connection_connected);
 			break;
 		default:
-			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.bluetooth_connection_connected);
+			connectionIconBitmap = BitmapFactory.decodeResource(getContext().getResources(), R.drawable.usb_serial_connection_connected);
 			break;
 		}
 		BitmapShader paperShader = new BitmapShader(connectionIconBitmap, Shader.TileMode.MIRROR, Shader.TileMode.MIRROR);
@@ -210,7 +210,7 @@ public class SerialConnectionWidget extends View implements
 	public void updateProtocolMap()  {
 		try{
 			tProtocolSettings.setAuto(false);
-			tProtocolSettings.setBluetoothDevice(getProtocolMapString(RCConstants.BLUETOOTH_DEVICE));
+			//tProtocolSettings.setBluetoothDevice(getProtocolMapString(RCConstants.BLUETOOTH_DEVICE));
 
 		}catch(Exception e){
 			e.printStackTrace();
@@ -240,7 +240,7 @@ public class SerialConnectionWidget extends View implements
 
 	@Override
 	public String getProtocolName() {
-		return "RCProtocolBluetooth";
+		return "RCProtocolSerial";
 	}
 
 }
