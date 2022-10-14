@@ -64,6 +64,7 @@ public class HobbyKingWifiReceiverProtocol extends RCProtocol implements  IUiInp
 							sendThreadIsRunning = true;
 							while(sendThreadIsRunning)
 							{
+								Log.d(TAG, "running");
 								try 
 								{
 									Thread.sleep(5);
@@ -133,18 +134,25 @@ public class HobbyKingWifiReceiverProtocol extends RCProtocol implements  IUiInp
 		{
 			Log.d(TAG, "execute action updateState" + nextState);
 			SimpleConnectionFsm.s state = (SimpleConnectionFsm.s)nextState;
-			switch (state)
+			if(tProtcolInterface.tConnState != null)
 			{
-			default:
-			case DISC:
-				tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.DISC);
-				break;
-			case CONN_CONTROL:
-				tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.CONN_CONTROL);
-				break;
-			case CONN_OBSERVE:
-				tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.CONN_OBSERVE);
-				break;
+				switch (state)
+				{
+				default:
+				case DISC:
+					tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.DISC);
+					break;
+				case CONN_CONTROL:
+					tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.CONN_CONTROL);
+					break;
+				case CONN_OBSERVE:
+					tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.CONN_OBSERVE);
+					break;
+				}
+			}
+			else
+			{
+				Log.d(TAG, "tConnState is null");
 			}
 		}
 	};

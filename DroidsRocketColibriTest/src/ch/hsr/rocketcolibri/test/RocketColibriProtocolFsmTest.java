@@ -36,7 +36,7 @@ public class RocketColibriProtocolFsmTest extends TestCase {
 		out.queue(e.E5_RECV_TELE_OWN);
 		out.processNextEvent();
 		assertTrue(out.getState() == s.DISC);
-		out.queue(e.E6_USR_CONNECT);
+		out.queue(e.E6_USR_CLICK);
 		out.processNextEvent();
 		assertTrue(out.getState() == s.DISC);
 		out.queue(e.E7_USR_OBSERVE);
@@ -80,7 +80,7 @@ public class RocketColibriProtocolFsmTest extends TestCase {
 		assertTrue(out.getState() == s.TRY_CONN);
 		
 		out = new RocketColibriProtocolFsm(s.TRY_CONN);
-		out.queue(e.E6_USR_CONNECT);
+		out.queue(e.E6_USR_CLICK);
 		out.processNextEvent();
 		assertTrue(out.getState() == s.TRY_CONN);
 		
@@ -124,7 +124,7 @@ public class RocketColibriProtocolFsmTest extends TestCase {
 		assertTrue(out.getState() == s.CONN_LCK_OUT);
 		
 		out = new RocketColibriProtocolFsm(s.CONN_LCK_OUT);
-		out.queue(e.E6_USR_CONNECT);
+		out.queue(e.E6_USR_CLICK);
 		out.processNextEvent();
 		assertTrue(out.getState() == s.CONN_LCK_OUT);
 		
@@ -169,7 +169,7 @@ public class RocketColibriProtocolFsmTest extends TestCase {
 		assertTrue(out.getState() == s.CONN_CONTROL);
 		
 		out = new RocketColibriProtocolFsm(s.CONN_TRY_CONTROL);
-		out.queue(e.E6_USR_CONNECT);
+		out.queue(e.E6_USR_CLICK);
 		out.processNextEvent();
 		assertTrue(out.getState() == s.CONN_TRY_CONTROL);
 		
@@ -212,7 +212,7 @@ public class RocketColibriProtocolFsmTest extends TestCase {
 		assertTrue(out.getState() == s.CONN_CONTROL);
 		
 		out = new RocketColibriProtocolFsm(s.CONN_CONTROL);
-		out.queue(e.E6_USR_CONNECT);
+		out.queue(e.E6_USR_CLICK);
 		out.processNextEvent();
 		assertTrue(out.getState() == s.CONN_CONTROL);
 		

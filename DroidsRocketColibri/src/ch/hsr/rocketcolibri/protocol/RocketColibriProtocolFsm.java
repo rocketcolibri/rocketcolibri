@@ -22,7 +22,7 @@ public class RocketColibriProtocolFsm extends StateMachine {
 	 * Events
 	 */
 	public enum e {
-		E1_CONN_SSID, E2_DISC_SSID, E3_RECV_TELE_NONE, E4_RECV_TELE_ALIEN, E5_RECV_TELE_OWN, E6_USR_CLICK, E7_TIMEOUT
+		E1_CONN_SSID, E2_DISC_SSID, E3_RECV_TELE_NONE, E4_RECV_TELE_ALIEN, E5_RECV_TELE_OWN, E6_USR_CLICK, E7_USR_OBSERVE,  E8_TIMEOUT
 	};
 
 	/**
@@ -35,7 +35,7 @@ public class RocketColibriProtocolFsm extends StateMachine {
 
 			/** Rocket Colibri Transistion table */
 // @formatter:off
-ri(null,  	e.E1_CONN_SSID,	e.E2_DISC_SSID,	e.E3_RECV_TELE_NONE,	e.E4_RECV_TELE_ALIEN,	e.E5_RECV_TELE_OWN,	e.E6_USR_CLICK,		e.E7_TIMEOUT);
+ri(null,  	e.E1_CONN_SSID,	e.E2_DISC_SSID,	e.E3_RECV_TELE_NONE,	e.E4_RECV_TELE_ALIEN,	e.E5_RECV_TELE_OWN,	e.E6_USR_CLICK,		e.E8_TIMEOUT);
 at(s.DISC, 	s.TRY_CONN, 	null,	 		null, 					null, 					null, 				null, 				null);
 at(s.TRY_CONN,null, 		s.DISC, 		s.CONN_OBSERVE, 		s.CONN_LCK_OUT, 		null,				null,				s.TRY_CONN);
 at(s.CONN_OBSERVE, null, 	s.DISC, 		null, 					s.CONN_LCK_OUT, 		null,				s.CONN_TRY_CONTROL,	s.TRY_CONN);
