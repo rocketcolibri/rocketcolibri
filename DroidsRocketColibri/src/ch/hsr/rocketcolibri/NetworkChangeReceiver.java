@@ -74,7 +74,7 @@ public class NetworkChangeReceiver extends BroadcastReceiver {
 			else
 			{
 				Log.d(TAG, "Autoconnect diabled execute Establish event");
-				rcService.eventConnectionEstablished();
+			    rcService.eventConnectionEstablished();
 			}
 
 		}catch(NullPointerException e){

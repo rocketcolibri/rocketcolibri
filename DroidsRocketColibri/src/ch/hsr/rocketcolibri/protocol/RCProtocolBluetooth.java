@@ -6,7 +6,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 import ch.hsr.rocketcolibri.fsm.Action;
-import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.s;
+import ch.hsr.rocketcolibri.protocol.SimpleConnectionFsm.s;
 import ch.hsr.rocketcolibri.protocol.bluetooth.BtSerial;
 import ch.hsr.rocketcolibri.ui_data.input.UiInputSourceChannel;
 import android.content.Context;
@@ -36,44 +36,21 @@ public class RCProtocolBluetooth extends RCProtocol {
 			cancelOldCommandJob();
 		}
 	};
-	Action<SimpleConnectionFsm> updateState = new Action<SimpleConnectionFsm>() {
-		public void apply(SimpleConnectionFsm fsm, Object event,	Object nextState) 
-		{
-			Log.d(TAG, "execute action updateState" + nextState);
-			SimpleConnectionFsm.s state = (SimpleConnectionFsm.s)nextState;
-			switch (state)
-			{
-			default:
-			case DISC:
-				tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.DISC);
-				break;
-			case CONN_CONTROL:
-				tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.CONN_CONTROL);
-				break;
-			case CONN_OBSERVE:
-				tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.CONN_OBSERVE);
-				break;
-			}
-		}
-	};
 
 	public RCProtocolBluetooth( Context context, RCProtocolInterface protoIf) 
 	{
 		this.tProtcolInterface = protoIf;
 		this.tProtcolInterface.tProtcolConfig.setAuto(false);
-		tProtcolInterface.tConnState.setState(s.DISC);
+		
 		tBtSerial = new BtSerial(context);
 		this.tFsm = new SimpleConnectionFsm(s.DISC);
 		this.tProtcolInterface = protoIf;
 		this.tProtcolInterface.tProtcolConfig.setAuto(true);
-		tProtcolInterface.tConnState.setState(RocketColibriProtocolFsm.s.DISC);
+		
 		// initialize the actions of the state machine
 		this.tFsm.getStateMachinePlan().entryAction(s.CONN_CONTROL, startSendingChannelData);
 		this.tFsm.getStateMachinePlan().entryAction(s.DISC, stopSendingChannelData);
 		this.tFsm.getStateMachinePlan().entryAction(s.CONN_OBSERVE, stopSendingChannelData);
-		this.tFsm.getStateMachinePlan().leaveAction(s.DISC, updateState); 
-		this.tFsm.getStateMachinePlan().leaveAction(s.CONN_OBSERVE, updateState); 
-		this.tFsm.getStateMachinePlan().leaveAction(s.CONN_CONTROL,  updateState);
 	}
 	
 	@Override
@@ -126,7 +103,8 @@ public class RCProtocolBluetooth extends RCProtocol {
 				{
 					Log.d(TAG, "connection to" + btDevices[i] + " failed" );
 				}
-				eventConnectionEstablished();
+				else
+					eventConnectionEstablished();
 				return retval;		
 			}
 		}
@@ -143,6 +121,7 @@ public class RCProtocolBluetooth extends RCProtocol {
 			{
 				if (tBtSerial.isConnected())
 				{
+					
 					for(UiInputSourceChannel c :tProtcolInterface.tChannelList) {
 						if(c.getChannelAssignment() <= 8 && 
 						   c.getChannelAssignment() > 0 && 
@@ -150,11 +129,15 @@ public class RCProtocolBluetooth extends RCProtocol {
 						   c.getChannelValue() <= 1000) {
 							// channel 1 is at position 0
 							// multiple widgets can be assigned to one channel (thats why there is a '+=' )
-							String cmd = c.getChannelAssignment() + "=" + c.getChannelValue() + "|";
+							String cmd = c.getChannelAssignment() + "=" + c.getChannelValue() + "\n";
 							Log.d("Bluetooth send:","channel:" + cmd);
 							tBtSerial.write(cmd);
 						}
 					}
+				}
+				else
+				{
+					eventConnectionInterrupted();
 				}
 			}
 		};

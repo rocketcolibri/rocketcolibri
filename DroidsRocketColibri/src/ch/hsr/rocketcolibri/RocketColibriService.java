@@ -142,7 +142,8 @@ public class RocketColibriService extends Service  {
 	public void eventConnectionEstablished() {
 		tProtocolInterface.startNotifiyUiOutputData();
 		if(null != tProtocol)	
-			tProtocol.eventConnectionEstablished();
+			if (!tProtocol.getNetworkId().equals(""))
+				tProtocol.eventConnectionEstablished();
 	}
 	
 	/**
@@ -151,7 +152,8 @@ public class RocketColibriService extends Service  {
 	public void eventConnectionInterrupted() {
 		tProtocolInterface.stopNotifiyUiOutputData();
 		if(null != tProtocol)
-			tProtocol.eventConnectionInterrupted();
+			if (!tProtocol.getNetworkId().equals(""))
+				tProtocol.eventConnectionInterrupted();
 	}
 	
 	/**

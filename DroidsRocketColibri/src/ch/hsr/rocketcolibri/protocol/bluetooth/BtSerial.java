@@ -24,6 +24,10 @@
  * @version		##library.prettyVersion##
  */
 
+
+
+// maybe take a look at this project https://github.com/Retorikal/btserial/blob/master/src/main/java/me/aflak/bluetooth/Bluetooth.java
+
 package ch.hsr.rocketcolibri.protocol.bluetooth;
 
 import java.io.IOException;
@@ -306,7 +310,8 @@ public class BtSerial {
 				return connected;
 			} catch (IOException e) {
 				Log.i(TAG, "Couldn't get a connection");
-				Log.e(TAG, e.getMessage());
+				String msg = e.getMessage();
+				Log.e(TAG, msg);
 				connected = false;
 				return connected;
 			}
