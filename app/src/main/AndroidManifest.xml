@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<uses-permission android:name="android.permission.CAMERA" />
+
+
+	<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+	<uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.VIBRATE" />
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+	<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+	<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+	<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+	<application android:allowBackup="true" android:largeHeap="true"
+	    android:theme="@style/AppBaseTheme"
+		android:icon="@drawable/ic_launcher" android:label="@string/app_name">
+		<activity android:name=".activity.DesktopActivity" android:exported="true"
+			android:label="@string/app_name" android:launchMode="singleTop"
+			android:screenOrientation="sensorLandscape">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+			<intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/device_filter" />
+		</activity>
+		<activity android:name=".activity.OpenWithFileActivity" android:exported="true"
+			android:label="@string/app_name" android:screenOrientation="sensorLandscape">
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<data android:pathPattern=".*\\.rocketcolibri" android:mimeType="*/*"/>
+			</intent-filter>
+		</activity>
+		<activity android:name=".activity.ModelListActivity"
+			android:screenOrientation="sensorLandscape" android:configChanges="keyboardHidden|orientation|screenSize"
+			android:label="@string/app_name" android:theme="@style/Dialog.NoActionBar">
+		</activity>
+		<activity android:name=".activity.EditChannelActivity" android:theme="@style/EditActivity"
+			android:configChanges="keyboardHidden|orientation|screenSize"
+			android:label="@string/edit_activity_title">
+		</activity>
+				<activity android:name=".activity.SetupConnectionActivity" android:theme="@style/SetupConnectionActivity"
+			android:configChanges="keyboardHidden|orientation|screenSize"
+			android:label="@string/setup_connection_title">
+		</activity>
+
+		<service android:name=".RocketColibriService" android:enabled="true" android:exported="false">
+		</service>
+
+		<receiver android:name="ch.hsr.rocketcolibri.NetworkChangeReceiver" android:exported="false">
+			<intent-filter>
+				<action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+				<action android:name="android.net.wifi.WIFI_STATE_CHANGED" />
+			</intent-filter>
+		</receiver>
+	</application>
+
+</manifest>
