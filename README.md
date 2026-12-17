@@ -27,3 +27,13 @@ then enable operate mode and move
 a widget assigned to a configured servo channel. See the
 [MicroPython receiver setup](../servocontroller/esp32_micropython/README.md)
 for pin mapping and modern Android connection guidance.
+
+## Linux simulation
+
+Run this app in an Android emulator against the receiver on Unix MicroPython,
+without an ESP32. Follow the
+[simulation setup](../servocontroller/esp32_micropython/README.md#linux--android-emulator-simulation).
+Use a separate model with **RocketColibri Wifi**, receiver IP `10.0.2.2`,
+UDP port `30001`, and **Autoconnect disabled**. The Linux launcher handles
+UDP telemetry forwarding, emulator controller identity, and the debug-only
+local-network permission grant required on API 37+. Release behavior is unchanged.
