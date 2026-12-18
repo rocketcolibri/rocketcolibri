@@ -6,8 +6,8 @@ package ch.hsr.rocketcolibri.protocol;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.SocketTimeoutException;
+import java.net.SocketException;
 
 import ch.hsr.rocketcolibri.protocol.RocketColibriProtocolFsm.e;
 import android.util.Log;
@@ -32,8 +32,22 @@ public class RocketColibriProtocolTelemetryReceiver
 	}
 				
 
-	public void startReceiveTelemetry()
+	public synchronized void startReceiveTelemetry()
 	{
+		if (tServerSocket != null && !tServerSocket.isClosed())
+			return;
+		final DatagramSocket socket;
+		try
+		{
+			socket = new DatagramSocket(tPort);
+		}
+		catch (SocketException e)
+		{
+			Log.e(TAG, "Failed to open telemetry socket on port " + tPort, e);
+			setTelemetryOffline();
+			return;
+		}
+		tServerSocket = socket;
 		// AsyncTask
 		new Thread(new Runnable()
 		{
@@ -45,17 +59,17 @@ public class RocketColibriProtocolTelemetryReceiver
 			{    
 				try 
 				{	
-					tServerSocket = new DatagramSocket(RocketColibriProtocolTelemetryReceiver.this.tPort);
+					socket.setSoTimeout(telemetryTimeout);
 					byte[] receiveData = new byte[1500];
-			        Log.d(TAG, "Listening on udp " + InetAddress.getLocalHost().getHostAddress() + ":" + RocketColibriProtocolTelemetryReceiver.this.tPort);     
+			        Log.d(TAG, "Listening on udp " + socket.getLocalAddress().getHostAddress() + ":" + socket.getLocalPort());
 			        DatagramPacket receivePacket = new DatagramPacket(receiveData, receiveData.length);
 
-			        tServerSocket.setSoTimeout(telemetryTimeout);   // set the timeout in millisecounds.
 			        while(true)
 			        {
 			        	try 
 			        	{
-				        	tServerSocket.receive(receivePacket);
+							receivePacket.setLength(receiveData.length);
+							socket.receive(receivePacket);
 				        	RocketColibriMessage msg = msgFactory.Create(receivePacket);
 				        	if(null != msg)
 				        	{
@@ -74,18 +88,33 @@ public class RocketColibriProtocolTelemetryReceiver
 				}
 				catch (IOException e)
 				{
-					Log.e(TAG, "socket closed");
-					setTelemetryOffline();
-		            return;
+					if (!socket.isClosed())
+						Log.e(TAG, "Telemetry receive failed", e);
+				}
+				finally
+				{
+					socket.close();
+					synchronized (RocketColibriProtocolTelemetryReceiver.this)
+					{
+						if (tServerSocket == socket)
+						{
+							tServerSocket = null;
+							setTelemetryOffline();
+						}
+					}
 				}
 			}
 		}).start();
 	}
 		
-	public void stopReceiveTelemetry()
+	public synchronized void stopReceiveTelemetry()
 	{
+		if (tServerSocket != null)
+		{
+			tServerSocket.close();
+			tServerSocket = null;
+		}
 		setTelemetryOffline();
-		tServerSocket.close();  
 	}
 
 	public void setTelemetryOffline() {

@@ -25,12 +25,8 @@ public class RocketColibriProtocolFsm extends StateMachine {
 		E1_CONN_SSID, E2_DISC_SSID, E3_RECV_TELE_NONE, E4_RECV_TELE_ALIEN, E5_RECV_TELE_OWN, E6_USR_CLICK, E7_USR_OBSERVE,  E8_TIMEOUT
 	};
 
-	/**
-	 * Static so that it's only constructed once on class load
-	 * You obviously shouldn't store individual state in the plan.
-	 * Your FSM will be passed into the transition Actions
-	 */
-	private static final StateMachinePlan sPLAN = new StateMachinePlan() {
+	private static StateMachinePlan createPlan() {
+		return new StateMachinePlan() {
 		{
 
 			/** Rocket Colibri Transistion table */
@@ -46,10 +42,11 @@ at(s.CONN_CONTROL, null, 	s.DISC, 		null, 					null, 					null, 				s.TRY_CONN,	
 
 
 		}
-	};
+		};
+	}
 
 	public RocketColibriProtocolFsm(Object aStartState) {
-		super(sPLAN, aStartState);
+		super(createPlan(), aStartState);
 	}
 
 
