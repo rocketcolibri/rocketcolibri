@@ -9,6 +9,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.SocketException;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
@@ -130,6 +131,8 @@ public class RCProtocolUdp extends RCProtocol{
 	}
 	private void CloseSocket()
 	{
+		if (channelDataSocket != null)
+			channelDataSocket.close();
 		channelDataSocket = null;
 	}
 	
@@ -137,7 +140,8 @@ public class RCProtocolUdp extends RCProtocol{
 	{
 		try {
 			Log.d("sent" + this.address, msg);
-			this.channelDataSocket.send(new DatagramPacket(msg.getBytes(), msg.length(), this.address, this.port));
+			byte[] bytes = msg.getBytes(StandardCharsets.UTF_8);
+			this.channelDataSocket.send(new DatagramPacket(bytes, bytes.length, this.address, this.port));
 		} catch (IOException e) {
 			Log.d( TAG, "Failed to send UDP packet due to IOException: " + e.getMessage() ); 
 			e.printStackTrace();
@@ -180,7 +184,7 @@ public class RCProtocolUdp extends RCProtocol{
 					JSONArray channels = new JSONArray();
 					for (int channel : allChannels)
 					{
-						channels.put(channel);
+						channels.put(Math.min(channel, MAX_CHANNEL_VALUE));
 					}
 
 					JSONArray failsafe = new JSONArray();
@@ -271,7 +275,7 @@ public class RCProtocolUdp extends RCProtocol{
 				Object nextState) 
 		{
 			Log.d(TAG, "execute action stopSendMessage");
-			tTelemetryReceiver.setTelemetryOffline();
+			tTelemetryReceiver.stopReceiveTelemetry();
 			cancelOldCommandJob();
 			CloseSocket();
 			
@@ -330,6 +334,11 @@ public class RCProtocolUdp extends RCProtocol{
 	 */
 	@Override
 	public boolean eventUserInputDisconnectLayer1(Context context){
+		if (!tProtcolInterface.tProtcolConfig.getAutoMode())
+		{
+			eventConnectionInterrupted();
+			return true;
+		}
 		tWifi.disconnectRocketColibriSSID(context);
 		return true;
 	}
@@ -340,6 +349,12 @@ public class RCProtocolUdp extends RCProtocol{
 	 */
 	@Override
 	public boolean eventUserInputConnectLayer1(Context context){
+		if (!tProtcolInterface.tProtcolConfig.getAutoMode())
+		{
+			Log.d(TAG, "Starting UDP on the current network (autoconnect disabled)");
+			eventConnectionEstablished();
+			return true;
+		}
 		tWifi.connectRocketColibriSSID((RocketColibriService)context);
 		return true;
 	}

@@ -4,6 +4,7 @@
 package ch.hsr.rocketcolibri.protocol;
 
 import java.net.DatagramPacket;
+import java.nio.charset.StandardCharsets;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -18,7 +19,8 @@ public class RocketColibriMessageFactory
 	final String TAG = this.getClass().getName();
 	RocketColibriMessage Create(DatagramPacket datagram)
 	{
-		String jsonStr = new String( datagram.getData(), 0, datagram.getLength() );
+		String jsonStr = new String(datagram.getData(), datagram.getOffset(),
+				datagram.getLength(), StandardCharsets.UTF_8);
     	Log.d(TAG,"received: " + jsonStr);
     	try
     	{
