@@ -32,6 +32,11 @@ public class RocketColibriProtocolTelemetryReceiver
 	}
 				
 
+	public synchronized void setPort(int port)
+	{
+		tPort = port;
+	}
+
 	public synchronized void startReceiveTelemetry()
 	{
 		if (tServerSocket != null && !tServerSocket.isClosed())

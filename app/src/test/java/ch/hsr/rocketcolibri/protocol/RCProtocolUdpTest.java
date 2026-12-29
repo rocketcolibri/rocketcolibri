@@ -113,6 +113,7 @@ public class RCProtocolUdpTest {
                 (RocketColibriProtocolTelemetryReceiver) telemetry.get(protocol);
         DatagramSocket socket = listener.tServerSocket;
         assertNotNull(socket);
+        assertEquals(port, socket.getLocalPort());
         assertTrue(protocol.eventUserInputDisconnectLayer1(null));
         assertEquals(RocketColibriProtocolFsm.s.DISC, protocolInterface.tConnState.getState());
         assertTrue(socket.isClosed());

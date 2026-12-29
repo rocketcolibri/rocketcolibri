@@ -3,6 +3,7 @@ package ch.hsr.rocketcolibri;
 public class RCConstants {
 	public static final int CAPTURE_RESULT_CODE = 1999;
 	public static final int RC_MODEL_RESULT_CODE = 1777;
+	public static final int LOCAL_NETWORK_PERMISSION_REQUEST_CODE = 2001;
 	public static final String FLAG_ACTIVITY_RC_MODEL = "fa_rc_model";
 	public static final String PREFIX = "rc_";
 	public static final String SUFFIX_CHANNEL_V = "_v";

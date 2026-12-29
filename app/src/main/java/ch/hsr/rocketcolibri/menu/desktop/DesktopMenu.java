@@ -3,9 +3,12 @@
  */
 package ch.hsr.rocketcolibri.menu.desktop;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.app.Activity;
+import android.os.Build;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
@@ -15,6 +18,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.ToggleButton;
 import ch.hsr.rocketcolibri.R;
+import ch.hsr.rocketcolibri.RCConstants;
 import ch.hsr.rocketcolibri.RocketColibriService;
 import ch.hsr.rocketcolibri.manager.DesktopViewManager;
 import ch.hsr.rocketcolibri.view.widget.SwipeInMenu;
@@ -39,6 +43,7 @@ public class DesktopMenu {
 	private ToggleButton tOperateMode;
 	private TextView tDesktopMenuBottomTv;
 	private boolean initOnce = true;
+	private boolean tSuppressWifiListener = false;
 	public DesktopMenu(Context context, DesktopViewManager desktopViewManager) {
 		tContext = context;
 		tSwipeInMenu = (SwipeInMenu) ((Activity)tContext).findViewById(R.id.swipeInMenu);
@@ -129,17 +134,30 @@ public class DesktopMenu {
 		tWifi = (ToggleButton)findViewById(R.id.menu_action_main_wifi);
 		tWifi.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
 		    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
-		    	if (isChecked)
-		    		tService.eventUserConnectLayer1();	 
-		    	else
+		    	if (tSuppressWifiListener || tService == null)
+		    		return;
+		    	if (isChecked) {
+		    		if (Build.VERSION.SDK_INT >= 37
+		    				&& tService.requiresLocalNetworkPermission()
+		    				&& tContext.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK)
+		    						!= PackageManager.PERMISSION_GRANTED) {
+		    			((Activity) tContext).requestPermissions(
+		    					new String[] { Manifest.permission.ACCESS_LOCAL_NETWORK },
+		    					RCConstants.LOCAL_NETWORK_PERMISSION_REQUEST_CODE);
+		    			return;
+		    		}
+		    		tService.eventUserConnectLayer1();
+		    	} else {
 		    		tService.eventUserDisconnectLayer1();
-		    		   		
+		    	}
 		    }
 		});
 
 		tOperateMode = (ToggleButton)findViewById(R.id.menu_action_operate_mode);
 		tOperateMode.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked){
+            	if (tService == null)
+            		return;
             	tService.eventUserInput();
 		    }
 		});
@@ -174,6 +192,12 @@ public class DesktopMenu {
 		}
 	}
 	
+	public void setWifiCheckedSilently(boolean checked){
+		tSuppressWifiListener = true;
+		tWifi.setChecked(checked);
+		tSuppressWifiListener = false;
+	}
+
 	private View findViewById(int id){
 		return tSwipeInMenu.findViewById(id);
 	}

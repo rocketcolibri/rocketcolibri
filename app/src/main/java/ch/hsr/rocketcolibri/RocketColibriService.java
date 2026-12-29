@@ -18,6 +18,7 @@ import android.util.Log;
 import ch.hsr.rocketcolibri.activity.IUiInputSourceProtocolSelector;
 import ch.hsr.rocketcolibri.db.RocketColibriDB;
 import ch.hsr.rocketcolibri.db.RocketColibriDataHandler;
+import ch.hsr.rocketcolibri.protocol.HobbyKingWifiReceiverProtocol;
 import ch.hsr.rocketcolibri.protocol.RCProtocol;
 import ch.hsr.rocketcolibri.protocol.RCProtocolInterface;
 import ch.hsr.rocketcolibri.protocol.RCProtocolUdp;
@@ -142,8 +143,7 @@ public class RocketColibriService extends Service  {
 	public void eventConnectionEstablished() {
 		tProtocolInterface.startNotifiyUiOutputData();
 		if(null != tProtocol)	
-			if (!tProtocol.getNetworkId().equals(""))
-				tProtocol.eventConnectionEstablished();
+			tProtocol.eventConnectionEstablished();
 	}
 	
 	/**
@@ -152,8 +152,7 @@ public class RocketColibriService extends Service  {
 	public void eventConnectionInterrupted() {
 		tProtocolInterface.stopNotifiyUiOutputData();
 		if(null != tProtocol)
-			if (!tProtocol.getNetworkId().equals(""))
-				tProtocol.eventConnectionInterrupted();
+			tProtocol.eventConnectionInterrupted();
 	}
 	
 	/**
@@ -177,6 +176,9 @@ public class RocketColibriService extends Service  {
 			return tProtocol.eventUserInputConnectLayer1(this);
 		else
 			return false;
+	}
+	public boolean requiresLocalNetworkPermission(){
+		return tProtocol instanceof RCProtocolUdp || tProtocol instanceof HobbyKingWifiReceiverProtocol;
 	}
 	/**
 	 * creates the tProtocol object

@@ -110,6 +110,7 @@ public class RCProtocolUdp extends RCProtocol{
 	{
 		// initialize unicast datagram socket
 		this.port = tProtcolInterface.tProtcolConfig.getPort();
+		this.tTelemetryReceiver.setPort(this.port);
 		try 
 		{
 			this.address = InetAddress.getByName( tProtcolInterface.tProtcolConfig.getIpAddress());
@@ -138,6 +139,10 @@ public class RCProtocolUdp extends RCProtocol{
 	
 	private void sendJsonMsgString(String msg)
 	{
+		if (this.channelDataSocket == null || this.address == null) {
+			Log.w(TAG, "Cannot send UDP packet: socket or address not initialized");
+			return;
+		}
 		try {
 			Log.d("sent" + this.address, msg);
 			byte[] bytes = msg.getBytes(StandardCharsets.UTF_8);

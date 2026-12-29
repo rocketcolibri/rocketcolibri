@@ -95,27 +95,40 @@ public class NetworkUtils {
      * @return  address or empty string
      */
     public static String getIPAddress(boolean useIPv4) {
+        String fallback = "";
         try {
             List<NetworkInterface> interfaces = Collections.list(NetworkInterface.getNetworkInterfaces());
             for (NetworkInterface intf : interfaces) {
+                if (!intf.isUp() || intf.isLoopback()) {
+                    continue;
+                }
+                String name = intf.getName() == null ? "" : intf.getName().toLowerCase(Locale.ROOT);
+                boolean isWifi = name.startsWith("wlan");
+                boolean isCellular = name.startsWith("rmnet");
                 List<InetAddress> addrs = Collections.list(intf.getInetAddresses());
                 for (InetAddress addr : addrs) {
                     if (!addr.isLoopbackAddress()) {
-                        String sAddr = addr.getHostAddress().toUpperCase();
-                        boolean isIPv4 = addr instanceof Inet4Address; 
-                        if (useIPv4) {
-                            if (isIPv4) 
-                                return sAddr;
-                        } else {
-                            if (!isIPv4) {
-                                int delim = sAddr.indexOf('%'); // drop ip6 port suffix
-                                return delim<0 ? sAddr : sAddr.substring(0, delim);
+                        String sAddr = addr.getHostAddress().toUpperCase(Locale.ROOT);
+                        boolean isIPv4 = addr instanceof Inet4Address;
+                        String candidate = null;
+                        if (useIPv4 && isIPv4) {
+                            candidate = sAddr;
+                        } else if (!useIPv4 && !isIPv4) {
+                            int delim = sAddr.indexOf('%'); // drop ip6 port suffix
+                            candidate = delim < 0 ? sAddr : sAddr.substring(0, delim);
+                        }
+                        if (candidate != null) {
+                            if (isWifi) {
+                                return candidate;
+                            }
+                            if (fallback.isEmpty() || (!isCellular && !fallback.startsWith("192.168."))) {
+                                fallback = candidate;
                             }
                         }
                     }
                 }
             }
         } catch (Exception ex) { } // for now eat exceptions
-        return "";
+        return fallback;
     }
 }

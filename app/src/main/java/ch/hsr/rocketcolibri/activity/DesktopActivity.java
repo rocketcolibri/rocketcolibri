@@ -6,6 +6,7 @@ package ch.hsr.rocketcolibri.activity;
 import java.util.ArrayList;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Bundle;
@@ -99,13 +100,12 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 			public void onAdd(View view) {
 				try{
 					
-					if (view instanceof IUiInputSourceProtocolSelector)
-						rcService.protocolFactory((IUiInputSourceProtocolSelector)view);
-					
-					if (view instanceof IUiOutputSinkChangeObserver)
-						rcService.tProtocolInterface.registerUiOutputSinkChangeObserver((IUiOutputSinkChangeObserver)view);
 					if (view instanceof IUiInputSource)
 						rcService.tProtocolInterface.registerUiInputSource((IUiInputSource)view);
+					if (view instanceof IUiInputSourceProtocolSelector)
+						rcService.protocolFactory((IUiInputSourceProtocolSelector)view);
+					if (view instanceof IUiOutputSinkChangeObserver)
+						rcService.tProtocolInterface.registerUiOutputSinkChangeObserver((IUiOutputSinkChangeObserver)view);
 					
 
 				} catch (Exception e) {e.printStackTrace();}
@@ -180,6 +180,24 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 	        }
 		}
 	}
+
+	@Override
+	public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+		super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+		if (requestCode == RCConstants.LOCAL_NETWORK_PERMISSION_REQUEST_CODE) {
+			boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+			if (granted) {
+				if (rcService != null) {
+					rcService.eventUserConnectLayer1();
+				}
+			} else {
+				if (tDesktopMenu != null) {
+					tDesktopMenu.setWifiCheckedSilently(false);
+				}
+				uitoast("Local network permission is required to connect to the receiver");
+			}
+		}
+	}
 	
 	private void onModelSelected(String modelName){
 		setDefaultModelName(modelName);
@@ -202,7 +220,8 @@ public class DesktopActivity extends RCActivity implements IUiOutputSinkChangeOb
 	
 	@Override
 	protected void onPause(){
-		rcService.tProtocolInterface.unregisterUiOutputSinkChangeObserver(this);
+		if (rcService != null && rcService.tProtocolInterface != null)
+			rcService.tProtocolInterface.unregisterUiOutputSinkChangeObserver(this);
     	super.onPause();
 	}
 	
